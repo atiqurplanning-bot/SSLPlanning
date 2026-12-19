@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loading Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3efe6; --card:#fbf9f4; --ink:#1b1f2a; --mute:#6d6f78; --line:#d9d3c4;
+  --late:#d97706; --ok:#15803d;
+  --f1:'Bricolage Grotesque',system-ui,sans-serif; --f2:'IBM Plex Mono',ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#14161c;--card:#1c1f27;--ink:#ece8dd;--mute:#9a9ca6;--line:#323744;--late:#f0a43a;--ok:#4ade80}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f1);font-size:15px}
+.wrap{max-width:1280px;margin:0 auto;padding:22px 18px 60px}
+header{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between;border-bottom:3px solid var(--ink);padding-bottom:14px}
+h1{margin:0;font-size:clamp(28px,5vw,46px);font-weight:800;letter-spacing:-.02em;line-height:1}
+h1 small{display:block;font:500 12px var(--f2);letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-bottom:8px}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:8px;overflow:hidden}
+.seg button{font:600 13px var(--f1);background:transparent;color:var(--ink);border:0;padding:8px 13px;cursor:pointer}
+.seg button+button{border-left:1.5px solid var(--ink)}
+.seg button.on{background:var(--ink);color:var(--bg)}
+input[type=search]{font:400 13px var(--f2);padding:8px 10px;border:1.5px solid var(--ink);border-radius:8px;background:var(--card);color:var(--ink);width:190px}
+#status{font:400 12px var(--f2);color:var(--mute);margin:10px 0 0;min-height:18px}
+#status b{color:var(--late)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:18px 0}
+.kpi{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:14px 16px}
+.kpi span{display:block;font:500 11px var(--f2);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.kpi b{display:block;font-size:34px;font-weight:800;letter-spacing:-.02em;margin-top:4px}
+.kpi.late b{color:var(--late)}
+.panel{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+.panel h2{margin:0 0 12px;font-size:17px;font-weight:700;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.panel h2 em{font:400 12px var(--f2);color:var(--mute);font-style:normal}
+.legend{display:flex;gap:14px;font:400 12px var(--f2);color:var(--mute)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.cb{background:var(--c)}
+.buyers{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin:18px 0 0}
+.buyer{display:block;text-decoration:none;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-top:6px solid var(--c);border-radius:10px;padding:14px 16px;transition:transform .12s,box-shadow .12s}
+.buyer:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.12)}
+.buyer h3{margin:0;font-size:22px;font-weight:800;letter-spacing:-.01em;display:flex;justify-content:space-between;align-items:center}
+.buyer h3 span{font:500 12px var(--f2);color:var(--mute)}
+.buyer .st{display:flex;gap:16px;margin-top:10px;font:400 12px var(--f2);color:var(--mute)}
+.buyer .st b{display:block;font:800 20px var(--f1);color:var(--ink)}
+.buyer.err{opacity:.6}
+/* gantt */
+.gscroll{overflow-x:auto}
+.gantt{min-width:720px;position:relative}
+.gaxis{display:flex;margin-left:150px;font:400 11px var(--f2);color:var(--mute);border-bottom:1px solid var(--line);height:20px;position:relative}
+.gaxis span{position:absolute;transform:translateX(-50%);top:0}
+.grow{display:flex;align-items:center;height:26px;border-bottom:1px dashed var(--line)}
+.glab{width:150px;flex:none;font:500 12px var(--f2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:8px}
+.gtrack{position:relative;flex:1;height:100%}
+.bar{position:absolute;top:5px;height:16px;border-radius:3px;opacity:.92;cursor:default;min-width:3px}
+.bar.late{outline:2px solid var(--late);outline-offset:1px}
+.today{position:absolute;top:20px;bottom:0;width:2px;background:var(--ok);opacity:.7;z-index:2}
+/* qty by line */
+.qrow{display:flex;align-items:center;gap:8px;margin:5px 0;font:500 12px var(--f2)}
+.qrow .n{width:150px;flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qrow .t{flex:1;background:color-mix(in srgb,var(--line) 45%,transparent);height:16px;border-radius:3px;overflow:hidden}
+.qrow .t div{height:100%}
+.qrow .v{width:80px;text-align:right;flex:none}
+/* table */
+.tscroll{overflow:auto;max-height:560px;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{position:sticky;top:0;background:var(--ink);color:var(--bg);text-align:left;font:500 11px var(--f2);letter-spacing:.08em;text-transform:uppercase;padding:9px 10px;cursor:pointer;white-space:nowrap}
+td{padding:7px 10px;border-top:1px solid var(--line);white-space:nowrap}
+td.num{text-align:right;font-family:var(--f2)}
+td.dt{font-family:var(--f2)}
+tr:hover td{background:color-mix(in srgb,var(--line) 30%,transparent)}
+.tag{display:inline-block;font:600 11px var(--f2);padding:2px 7px;border-radius:99px;color:#fff}
+.tag.late{background:var(--late)} .tag.ok{background:var(--ok)}
+.empty{padding:26px;text-align:center;color:var(--mute);font:400 13px var(--f2)}
+@media(max-width:600px){input[type=search]{width:100%}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1><small>All buyers</small>Loading Portal</h1>
+    <div class="ctl">
+      <div class="seg" id="fBrand"></div>
+      <div class="seg" id="fSess"></div>
+      <input type="search" id="q" placeholder="Search style, job, line...">
+    </div>
+  </header>
+  <p id="status">Loading...</p>
+  <section class="buyers" id="buyers"></section>
+
+  <section class="kpis" id="kpis"></section>
+
+  <section class="panel">
+    <h2>Line timeline <span class="legend" id="legend"></span></h2>
+    <div class="gscroll"><div class="gantt" id="gantt"></div></div>
+  </section>
+
+  <section class="panel">
+    <h2>Quantity by line <em id="qNote"></em></h2>
+    <div id="qty"></div>
+  </section>
+
+  <section class="panel">
+    <h2>All planned jobs <em id="tNote"></em></h2>
+    <div class="tscroll"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
+  </section>
+</div>
+
+<script>
+/* ================= SETTINGS: paste your two Web app URLs (end with /exec) ================= */
+/* One line per buyer. To add a new buyer later, copy a line and change the 4 values.
+   api  = that buyer's Apps Script Web app URL (ends with /exec)
+   site = that buyer's GitHub Pages address (opens when you click the buyer card) */
+const BUYERS = [
+  { name: 'Columbia', color: '#1f6feb', api: 'https://script.google.com/macros/s/AKfycbzmQjekm6rD0IHM3NOunwEq-WqEyJs2jvpiNc6YWFD9tEbXO3RCzDQaCbwwrrDTAlltEw/exec',
+    site: 'https://YOUR-GITHUB-NAME.github.io/columbia-repo-name/' },
+  { name: 'Levis',    color: '#d6342b', api: 'https://script.google.com/macros/s/AKfycbwaCEH0a04aTTEJmHcQd3zWD208GVgzZViiA_zsXtd7VsDbHkIJxqxQvRDLxY6QpocAHQ/exec',
+    site: 'https://YOUR-GITHUB-NAME.github.io/levis-repo-name/' }
+];
+const SESSIONS = ['Fall', 'Spring'];
+/* ========================================================================================== */
+
+let ALL = [], fb = 'All', fs = 'All', sortK = 'Start', sortD = 1;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num = v => { const n = parseFloat(String(v ?? '').replace(/,/g, '')); return isNaN(n) ? 0 : n; };
+const pd = s => { const m = /^(\d{2})-(\d{2})-(\d{4})$/.exec(s || ''); return m ? new Date(+m[3], +m[2]-1, +m[1]).getTime() : null; };
+const fmtD = t => { const d = new Date(t); return String(d.getDate()).padStart(2,'0')+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+d.getFullYear(); };
+
+function normalise(r, src, sess) {
+  const start = pd(r['Start']), end = pd(r['End']), ship = pd(r['Shipment']);
+  return {
+    Brand: src.name, color: src.color, Session: sess,
+    Line: String(r['Line'] ?? ''), Job: r['Job'] || '',
+    Style: r['Core Style'] || r['PC5'] || '',
+    Qty: num(r['Qty']), Man: num(r['Manpower']), Eff: num(r['Efficiency']),
+    Start: r['Start'] || '', End: r['End'] || '', Ship: r['Shipment'] || '', Buy: r['Buy Date'] || '',
+    s: start, e: end, sh: ship,
+    late: end != null && ship != null && end > ship
+  };
+}
+
+async function fetchOne(src, sess) {
+  const res = await fetch(src.api + '?action=plan&session=' + sess);
+  const j = await res.json();
+  if (!j.ok) throw new Error(j.error || 'server error');
+  return j.data.map(r => normalise(r, src, sess));
+}
+
+async function load() {
+  const jobs = [];
+  BUYERS.forEach(s => SESSIONS.forEach(se => jobs.push({ s, se })));
+  const out = await Promise.allSettled(jobs.map(x => fetchOne(x.s, x.se)));
+  const fails = [];
+  ALL = [];
+  out.forEach((r, i) => {
+    if (r.status === 'fulfilled') ALL.push(...r.value);
+    else fails.push(jobs[i].s.name + ' ' + jobs[i].se + ' (' + r.reason.message + ')');
+  });
+  $('status').innerHTML = ALL.length + ' jobs loaded · ' + new Date().toLocaleTimeString() +
+    (fails.length ? ' · <b>failed: ' + esc(fails.join(', ')) + '</b>' : '');
+  draw();
+}
+
+function seg(id, opts, cur, cb) {
+  $(id).innerHTML = opts.map(o => `<button class="${o===cur?'on':''}" data-v="${o}">${o}</button>`).join('');
+  $(id).onclick = e => { const v = e.target.dataset.v; if (v) cb(v); };
+}
+
+function filtered() {
+  const q = $('q').value.trim().toLowerCase();
+  return ALL.filter(r =>
+    (fb === 'All' || r.Brand === fb) && (fs === 'All' || r.Session === fs) &&
+    (!q || [r.Style, r.Job, r.Line, r.Brand].join(' ').toLowerCase().includes(q)));
+}
+
+function draw() {
+  seg('fBrand', ['All', ...BUYERS.map(s => s.name)], fb, v => { fb = v; draw(); });
+  seg('fSess', ['All', ...SESSIONS], fs, v => { fs = v; draw(); });
+  const rows = filtered();
+  buyerCards(); legend(); kpis(rows); gantt(rows); qty(rows); table(rows);
+}
+
+function buyerCards() {
+  $('buyers').innerHTML = BUYERS.map(b => {
+    const r = ALL.filter(x => x.Brand === b.name), late = r.filter(x => x.late).length;
+    const lines = new Set(r.map(x => x.Line)).size, q = r.reduce((t, x) => t + x.Qty, 0);
+    return `<a class="buyer" style="--c:${b.color}" href="${esc(b.site)}" target="_blank" rel="noopener">
+      <h3>${esc(b.name)} <span>open &rarr;</span></h3>
+      <div class="st"><div><b>${r.length}</b>jobs</div><div><b>${lines}</b>lines</div><div><b>${q.toLocaleString()}</b>qty</div><div><b style="color:${late?'var(--late)':'inherit'}">${late}</b>late</div></div></a>`;
+  }).join('');
+}
+function legend() {
+  $('legend').innerHTML = BUYERS.map(b => `<span><i class="cb" style="--c:${b.color}"></i>${esc(b.name)}</span>`).join('') + '<span>orange outline = ends after shipment</span>';
+}
+
+function kpis(rows) {
+  const lines = new Set(rows.map(r => r.Brand + '|' + r.Line));
+  const late = rows.filter(r => r.late).length;
+  const tot = rows.reduce((t, r) => t + r.Qty, 0);
+  $('kpis').innerHTML =
+    `<div class="kpi"><span>Planned jobs</span><b>${rows.length.toLocaleString()}</b></div>` +
+    `<div class="kpi"><span>Total quantity</span><b>${tot.toLocaleString()}</b></div>` +
+    `<div class="kpi"><span>Lines in use</span><b>${lines.size}</b></div>` +
+    `<div class="kpi late"><span>Ending after shipment</span><b>${late}</b></div>`;
+}
+
+function gantt(rows) {
+  const g = rows.filter(r => r.s != null && r.e != null);
+  if (!g.length) { $('gantt').innerHTML = '<div class="empty">No dated jobs to show.</div>'; return; }
+  const min = Math.min(...g.map(r => r.s)), max = Math.max(...g.map(r => r.e)), span = Math.max(max - min, 864e5);
+  const pct = t => ((t - min) / span * 100);
+  const groups = {};
+  g.forEach(r => { const k = r.Brand + ' · ' + r.Line; (groups[k] = groups[k] || []).push(r); });
+  const keys = Object.keys(groups).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  const ticks = 6;
+  let ax = '';
+  for (let i = 0; i <= ticks; i++) ax += `<span style="left:${i/ticks*100}%">${fmtD(min + span*i/ticks).slice(0,5)}</span>`;
+  const now = Date.now(), tl = now >= min && now <= max ? `<div class="today" style="left:calc(150px + (100% - 150px) * ${pct(now)/100})" title="Today"></div>` : '';
+  $('gantt').innerHTML = `<div class="gaxis">${ax}</div>${tl}` + keys.map(k => {
+    const bars = groups[k].map(r =>
+      `<div class="bar cb${r.late?' late':''}" style="--c:${r.color};left:${pct(r.s)}%;width:${Math.max((r.e - r.s)/span*100, .4)}%" title="${esc(r.Job||r.Style)} · ${r.Qty.toLocaleString()} pcs · ${r.Start} → ${r.End}${r.late?' · LATE (ship '+r.Ship+')':''}"></div>`).join('');
+    return `<div class="grow"><div class="glab" title="${esc(k)}">${esc(k)}</div><div class="gtrack">${bars}</div></div>`;
+  }).join('');
+}
+
+function qty(rows) {
+  const m = {};
+  rows.forEach(r => { const k = r.Brand + ' · ' + r.Line; m[k] = m[k] || { v: 0, color: r.color }; m[k].v += r.Qty; });
+  const ks = Object.keys(m).sort((a, b) => m[b].v - m[a].v), mx = Math.max(1, ...ks.map(k => m[k].v));
+  $('qNote').textContent = ks.length + ' lines';
+  $('qty').innerHTML = ks.length ? ks.map(k =>
+    `<div class="qrow"><div class="n" title="${esc(k)}">${esc(k)}</div><div class="t"><div class="cb" style="--c:${m[k].color};width:${m[k].v/mx*100}%"></div></div><div class="v">${m[k].v.toLocaleString()}</div></div>`).join('')
+    : '<div class="empty">No data.</div>';
+}
+
+const COLS = [['Brand','Brand'],['Session','Session'],['Line','Line'],['Job','Job'],['Style','Style'],['Qty','Qty'],['Start','Start','s'],['End','End','e'],['Ship','Shipment','sh'],['late','Status']];
+function table(rows) {
+  const key = (COLS.find(c => c[0] === sortK) || [])[2] || sortK;
+  rows = rows.slice().sort((a, b) => {
+    const x = a[key], y = b[key];
+    if (typeof x === 'number' || typeof y === 'number') return ((x ?? 1e15) - (y ?? 1e15)) * sortD;
+    return String(x).localeCompare(String(y), undefined, { numeric: true }) * sortD;
+  });
+  $('th').innerHTML = '<tr>' + COLS.map(c => `<th data-k="${c[0]}">${c[1]}${sortK===c[0]?(sortD>0?' ▲':' ▼'):''}</th>`).join('') + '</tr>';
+  $('th').onclick = e => { const k = e.target.dataset.k; if (!k) return; sortD = sortK === k ? -sortD : 1; sortK = k; table(filtered()); };
+  $('tNote').textContent = rows.length + ' rows';
+  $('tb').innerHTML = rows.length ? rows.map(r =>
+    `<tr><td>${esc(r.Brand)}</td><td>${esc(r.Session)}</td><td>${esc(r.Line)}</td><td>${esc(r.Job)}</td><td>${esc(r.Style)}</td>` +
+    `<td class="num">${r.Qty.toLocaleString()}</td><td class="dt">${esc(r.Start)}</td><td class="dt">${esc(r.End)}</td><td class="dt">${esc(r.Ship)}</td>` +
+    `<td><span class="tag ${r.late?'late':'ok'}">${r.late?'Late':'On time'}</span></td></tr>`).join('')
+    : '<tr><td colspan="10" class="empty">No rows.</td></tr>';
+}
+
+$('q').addEventListener('input', () => draw());
+load().catch(e => { $('status').textContent = 'Error: ' + e.message; });
+</script>
+</body>
+</html>
