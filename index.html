@@ -134,14 +134,70 @@ table.lp{border-collapse:separate;border-spacing:0;font-size:12.5px;font-variant
 .sb.by{color:#1e293b}
 
 /* floor plan analysis */
-.fh{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:4px}
-.fh h2{margin:0;font-size:17px;font-weight:800;color:var(--head)}
-.fh span{font-size:12.5px;color:var(--mute)}
 .lp td.fl{text-align:left;white-space:normal;min-width:220px}
 .lp td.fl .sb{margin:2px 4px 2px 0}
 .lp td.z0{color:var(--mute)}
 .lp tr.tot td:not(.ln){background-color:var(--lp-tq-bg);background-image:none;color:var(--lp-tq-tx);font-weight:800}
 .lp td.co{font-weight:800;cursor:help}
+.fhero{border-radius:20px;padding:24px 28px;margin-bottom:14px;color:#fff;display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between;
+  background:radial-gradient(900px 320px at 88% -30%,rgba(56,189,248,.5),transparent 60%),radial-gradient(700px 320px at -5% 130%,rgba(236,72,153,.38),transparent 60%),linear-gradient(135deg,#1e1b4b,#312e81 55%,#4338ca);
+  box-shadow:0 14px 34px rgba(49,46,129,.32)}
+.fhero h2{margin:0;font-size:26px;font-weight:800;letter-spacing:.2px;color:#fff}
+.fhero p{margin:7px 0 0;font-size:13px;line-height:1.5;color:#c7d2fe;max-width:560px}
+.fkpi .stat{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-top:3px solid var(--c);box-shadow:none;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);min-width:104px}
+.fkpi .stat b{color:#fff;font-size:22px}
+.fkpi .stat span{color:#c7d2fe}
+.stage{border-radius:20px;overflow:hidden;margin:14px 0;border:1px solid rgba(148,163,184,.22);box-shadow:0 14px 34px rgba(2,6,23,.28);
+  background:radial-gradient(ellipse at 50% -10%,#1e293b 0%,#0f172a 55%,#070b16 100%)}
+.stage-h{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:14px 18px 0}
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:999px;background:rgba(148,163,184,.14);border:1px solid rgba(148,163,184,.2)}
+.seg button{border:0;background:transparent;color:#cbd5e1;font:inherit;font-size:12.5px;font-weight:700;padding:7px 15px;border-radius:999px;cursor:pointer;transition:.15s}
+.seg button:hover{color:#fff}
+.seg button.on{background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;box-shadow:0 4px 12px rgba(99,102,241,.45)}
+.stage-b{display:flex;gap:8px}
+.stage-b button{border:1px solid rgba(148,163,184,.3);background:rgba(148,163,184,.12);color:#e2e8f0;font:inherit;font-size:12px;font-weight:700;padding:7px 13px;border-radius:999px;cursor:pointer;transition:.15s}
+.stage-b button:hover{background:rgba(148,163,184,.25)}
+.stage-b button.on{background:#14b8a6;border-color:#14b8a6;color:#04211d}
+#f3box{position:relative;height:clamp(380px,64vh,620px);touch-action:none;user-select:none;-webkit-user-select:none}
+#f3d{display:block;width:100%;height:100%;cursor:grab}
+.f3hint{position:absolute;left:18px;bottom:10px;font-size:11.5px;color:#94a3b8;pointer-events:none}
+.f3tip{position:absolute;display:none;pointer-events:none;z-index:5;min-width:190px;padding:11px 13px;border-radius:12px;font-size:12px;line-height:1.55;color:#e2e8f0;
+  background:rgba(15,23,42,.94);border:1px solid rgba(148,163,184,.3);box-shadow:0 10px 28px rgba(0,0,0,.45);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.f3tip h4{margin:0 0 5px;font-size:13.5px;color:#fff}
+.f3tip h4 span{color:#a5b4fc;font-weight:600;margin-left:4px}
+.f3tip .r{display:flex;justify-content:space-between;gap:16px}
+.f3tip .r b{color:#fff}
+.f3tip .bu{display:flex;align-items:center;gap:7px;color:#cbd5e1}
+.f3tip .bu i{width:9px;height:9px;border-radius:3px;display:inline-block}
+.f3tip hr{border:0;border-top:1px solid rgba(148,163,184,.25);margin:6px 0}
+.stage-l{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:0 18px 14px;font-size:12px;color:#cbd5e1}
+.stage-l .lc{display:inline-flex;align-items:center;gap:7px;padding:4px 11px;border-radius:999px;background:rgba(148,163,184,.14);border:1px solid rgba(148,163,184,.2);font-weight:600}
+.stage-l .lc i{width:11px;height:11px;border-radius:4px;display:inline-block}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px}
+.fcard{position:relative;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 18px 14px;box-shadow:var(--shadow);overflow:hidden}
+.fcard:before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--fg)}
+.fc-h{display:flex;align-items:center;gap:13px}
+.fc-b{width:50px;height:50px;border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;color:#fff;background:var(--fg);box-shadow:0 6px 16px rgba(0,0,0,.2)}
+.fc-h h3{margin:0;font-size:17px;font-weight:800;color:var(--head)}
+.fc-h span{font-size:12px;color:var(--mute)}
+.fc-k{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0 6px}
+.fc-k div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.fc-k b{display:block;font-size:17px;color:var(--head);font-variant-numeric:tabular-nums;line-height:1.15}
+.fc-k span{font-size:10px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--mute)}
+.sp{display:flex;align-items:stretch;gap:7px;height:150px;margin:14px 0 4px;overflow-x:auto;padding-bottom:2px}
+.spc{flex:1;min-width:30px;display:flex;flex-direction:column;align-items:center}
+.spv{font-size:10.5px;font-weight:700;color:var(--lab);height:15px;font-variant-numeric:tabular-nums}
+.spw{flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center;border-bottom:1px solid var(--line2)}
+.spb{width:100%;max-width:38px;display:flex;flex-direction:column-reverse;border-radius:7px 7px 2px 2px;overflow:hidden;min-height:3px;box-shadow:0 3px 8px rgba(0,0,0,.14)}
+.spb i{display:block;width:100%;box-shadow:inset 0 1px 0 rgba(255,255,255,.28)}
+.spm{font-size:10.5px;color:var(--mute);margin-top:5px;white-space:nowrap}
+.fc-d{margin-top:10px}
+.fc-d summary{cursor:pointer;font-size:12.5px;font-weight:700;color:var(--pri);padding:6px 0;list-style:none}
+.fc-d summary::-webkit-details-marker{display:none}
+.fc-d summary:before{content:"\25B8";display:inline-block;margin-right:6px;transition:.15s}
+.fc-d[open] summary:before{transform:rotate(90deg)}
+.fc-d .lpw{max-height:320px;margin-top:6px}
+@media(max-width:560px){.fc-k{grid-template-columns:repeat(2,1fr)}.fhero{padding:18px}}
 .chk{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;padding:8px 0;color:var(--head);text-transform:none;letter-spacing:0;margin:0}
 .chk input{width:auto}
 .lpe{padding:34px;text-align:center;color:var(--mute)}
@@ -229,11 +285,11 @@ table.lp{border-collapse:separate;border-spacing:0;font-size:12.5px;font-variant
 
   <!-- PAGE: Floor Plan Analysis -->
   <section class="page" id="p-floor">
+    <div class="fhero">
+      <div><h2>Floor Plan Analysis</h2><p>Every floor, month by month: lines running, quantity, buyers and style changeovers. Only lines that are in the Line Plan are counted.</p></div>
+      <div class="lsum fkpi" id="fsum"></div>
+    </div>
     <div class="panel">
-      <div class="lph">
-        <div><h2>Floor Plan Analysis</h2><p>Month by month for every floor (2A, 2B, 2C...): lines running, quantity, buyers and style changeovers. Only lines that are in the Line Plan are counted.</p></div>
-        <div class="lsum" id="fsum"></div>
-      </div>
       <div class="lpt">
         <div><label for="fFrom">From month</label><select id="fFrom"></select></div>
         <div><label for="fTo">To month</label><select id="fTo"></select></div>
@@ -242,10 +298,20 @@ table.lp{border-collapse:separate;border-spacing:0;font-size:12.5px;font-variant
       </div>
       <div class="lgd">
         <span class="lc">Quantity: each plan's qty is split across months by working days (Fridays and holidays excluded)</span>
-        <span class="lc">Changeover: a line's next plan has a different style, counted in the month the new style starts (hover for details)</span>
+        <span class="lc">Changeover: a line's next plan has a different style, counted in the month the new style starts</span>
       </div>
     </div>
-    <div id="fl"></div>
+    <div class="stage">
+      <div class="stage-h">
+        <div class="seg" id="fMet">
+          <button data-m="lines" class="on">Lines running</button><button data-m="qty">Quantity</button><button data-m="buyers">Buyers</button><button data-m="co">Style changeovers</button>
+        </div>
+        <div class="stage-b"><button id="f3Auto">Auto-rotate</button><button id="f3Reset">Reset view</button></div>
+      </div>
+      <div id="f3box"><canvas id="f3d"></canvas><div class="f3tip" id="f3tip"></div><div class="f3hint">Drag to rotate · Scroll to zoom · Double-click to reset</div></div>
+      <div class="stage-l" id="f3leg"></div>
+    </div>
+    <div class="fgrid" id="fl"></div>
   </section>
 
   <!-- PAGE 2: Manage Buyer -->
@@ -747,13 +813,16 @@ const FL = { from: null, to: null, floor: '' };
 const floorOf = l => { const m = String(l).trim().match(/^([^-\s]+)\s*-/); return m ? m[1].toUpperCase() : 'Other'; };
 const mKey = d => d.getFullYear() * 12 + d.getMonth();
 const mLab = k => MON[k % 12] + '-' + String(Math.floor(k / 12)).slice(2);
+const fmtK = v => v >= 1e6 ? (v / 1e6).toFixed(1) + 'M' : v >= 1e4 ? Math.round(v / 1000) + 'k' : v >= 1000 ? (v / 1000).toFixed(1) + 'k' : String(Math.round(v));
+const bcol = n => (BUYERS.find(b => b.name === n) || {}).color || '#6366f1';
+const emptyCell = () => ({ lines: new Set(), qty: 0, B: {}, Q: {}, co: [] });
 function floorCalc(L) {
   const F = {}; let lo = null, hi = null;
   const seen = k => { if (lo === null || k < lo) lo = k; if (hi === null || k > hi) hi = k; };
   Object.keys(L).forEach(l => {
     const fl = F[floorOf(l)] || (F[floorOf(l)] = { lines: new Set(), M: {} });
     fl.lines.add(l);
-    const cell = k => fl.M[k] || (fl.M[k] = { lines: new Set(), qty: 0, B: {}, co: [] });
+    const cell = k => fl.M[k] || (fl.M[k] = emptyCell());
     const bl = L[l].filter(x => !x.gap).sort((a, b) => a.s - b.s || a.e - b.e);
     bl.forEach((x, i) => {
       const wd = {}, cd = {}; let tw = 0, tc = 0;
@@ -764,7 +833,8 @@ function floorCalc(L) {
       const W = tw ? wd : cd, T = tw || tc || 1;                  // a plan that sits only on off days still counts, by calendar days
       Object.keys(W).forEach(k => {
         const c = cell(+k); seen(+k);
-        c.lines.add(l); c.qty += x.qty * W[k] / T;
+        const q = x.qty * W[k] / T;
+        c.lines.add(l); c.qty += q; c.Q[x.buyer] = (c.Q[x.buyer] || 0) + q;
         (c.B[x.buyer] || (c.B[x.buyer] = new Set())).add(l);
       });
       if (i) {
@@ -775,13 +845,157 @@ function floorCalc(L) {
   });
   return { F, lo, hi };
 }
+const FM = {
+  lines:  { lab: 'Lines running', get: c => c.lines.size, seg: c => Object.keys(c.B).map(n => ({ n, v: c.B[n].size })), fmt: v => String(Math.round(v)) },
+  qty:    { lab: 'Quantity', get: c => c.qty, seg: c => Object.keys(c.Q).map(n => ({ n, v: c.Q[n] })), fmt: fmtK },
+  buyers: { lab: 'Buyers', get: c => Object.keys(c.B).length, color: '#8b5cf6', fmt: v => String(Math.round(v)) },
+  co:     { lab: 'Style changeovers', get: c => c.co.length, color: '#f59e0b', fmt: v => String(Math.round(v)) }
+};
+const segsOf = (c, m) => { const d = FM[m];
+  if (d.seg) return d.seg(c).filter(x => x.v > 0).sort((a, b) => natCmp(a.n, b.n)).map(x => ({ ...x, color: bcol(x.n) }));
+  const v = d.get(c); return v > 0 ? [{ n: d.lab, v, color: d.color }] : []; };
+
+/* ---- the 3D chart (plain canvas, no library) ---- */
+const F3_DEF = { yaw: -0.62, pitch: 0.56, zoom: 1 };
+const F3 = { ...F3_DEF, metric: 'lines', auto: false, run: false, hover: null, polys: [], data: null, pend: 0 };
+const hexRgb = h => { const n = parseInt(String(h).slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+const shade = (h, f) => { const c = hexRgb(h).map(v => f < 1 ? v * f : v + (255 - v) * (f - 1)); return `rgb(${c.map(v => Math.max(0, Math.min(255, Math.round(v))))})`; };
+const inPoly = (x, y, pts) => { let r = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const a = pts[i], b = pts[j]; if ((a.y > y) !== (b.y > y) && x < (b.x - a.x) * (y - a.y) / (b.y - a.y) + a.x) r = !r; } return r; };
+const f3Req = () => { if (F3.pend) return; F3.pend = requestAnimationFrame(() => { F3.pend = 0; draw3D(); }); };
+function draw3D() {
+  const cv = $('f3d'); if (!cv) return;
+  const W = cv.parentNode.clientWidth, H = cv.parentNode.clientHeight; if (!W || !H) return;
+  const dpr = window.devicePixelRatio || 1;
+  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  F3.polys = [];
+  const D0 = F3.data;
+  if (!D0 || !D0.floors.length || !D0.ms.length) { g.fillStyle = '#94a3b8'; g.font = '600 14px system-ui,sans-serif'; g.textAlign = 'center'; g.fillText('Waiting for plan data...', W / 2, H / 2); return; }
+  const { floors, ms, cells } = D0, nf = floors.length, nm = ms.length, m = F3.metric, d = FM[m];
+  const bars = []; let max = 0;
+  floors.forEach((f, j) => ms.forEach((k, i) => { const c = cells[f][k], segs = segsOf(c, m), tot = segs.reduce((t, x) => t + x.v, 0); max = Math.max(max, tot); bars.push({ f, k, i, j, c, segs, tot }); }));
+  const nice = v => { const p = Math.pow(10, Math.floor(Math.log10(v))), r = v / p; return (r <= 1 ? 1 : r <= 2 ? 2 : r <= 2.5 ? 2.5 : r <= 5 ? 5 : 10) * p; };
+  const top = nice(Math.max(max, 1) * 1.02), maxH = Math.max(2.4, Math.min(4.6, Math.max(nm, nf * 1.6) * 0.45));
+  const cp = Math.cos(F3.pitch), sp = Math.sin(F3.pitch), cY = Math.cos(F3.yaw), sY = Math.sin(F3.yaw);
+  const rot = (x, y, z) => { const xr = x * cY + z * sY, zr = -x * sY + z * cY; return [xr, y * cp + zr * sp, -y * sp + zr * cp]; };
+  const cxm = nm / 2, czm = nf / 2, cym = maxH * 0.38, diag = Math.hypot(nm, nf, maxH), Dd = diag * 1.6, fl = 1.02 * Math.min(W, H * 1.5) * F3.zoom;
+  const P = (x, y, z) => { const r = rot(x - cxm, y - cym, z - czm), dd = Dd + r[2], s = fl / dd; return { x: W / 2 + r[0] * s, y: H * 0.5 - r[1] * s, d: dd, r }; };
+  const poly = (pts, fill, stroke, lw) => { g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y)); g.closePath(); if (fill) { g.fillStyle = fill; g.fill(); } if (stroke) { g.strokeStyle = stroke; g.lineWidth = lw || 1; g.stroke(); } };
+  const line = (a, b, col, lw) => { g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.strokeStyle = col; g.lineWidth = lw || 1; g.stroke(); };
+  /* floor slab and grid */
+  const mg = 0.32;
+  poly([P(-mg, 0, -mg), P(nm + mg, 0, -mg), P(nm + mg, 0, nf + mg), P(-mg, 0, nf + mg)], 'rgba(99,102,241,.10)', 'rgba(165,180,252,.35)', 1.2);
+  for (let i = 0; i <= nm; i++) line(P(i, 0, 0), P(i, 0, nf), 'rgba(148,163,184,.16)');
+  for (let j = 0; j <= nf; j++) line(P(0, 0, j), P(nm, 0, j), 'rgba(148,163,184,.16)');
+  /* the two back walls with value lines */
+  const xb = P(0, maxH / 2, nf / 2).d > P(nm, maxH / 2, nf / 2).d ? 0 : nm, zb = P(nm / 2, maxH / 2, 0).d > P(nm / 2, maxH / 2, nf).d ? 0 : nf;
+  poly([P(xb, 0, 0), P(xb, maxH, 0), P(xb, maxH, nf), P(xb, 0, nf)], 'rgba(148,163,184,.05)');
+  poly([P(0, 0, zb), P(0, maxH, zb), P(nm, maxH, zb), P(nm, 0, zb)], 'rgba(148,163,184,.05)');
+  g.font = '600 10.5px system-ui,sans-serif'; g.textBaseline = 'middle';
+  for (let t = 0; t <= 4; t++) {
+    const y = maxH * t / 4, col = t ? 'rgba(148,163,184,.22)' : 'rgba(148,163,184,.0)';
+    line(P(xb, y, 0), P(xb, y, nf), col); line(P(0, y, zb), P(nm, y, zb), col);
+    if (t) { const q = P(xb, y, zb); g.fillStyle = '#94a3b8'; g.textAlign = 'right'; g.fillText(d.fmt(top * t / 4), q.x - 8, q.y); }
+  }
+  /* axis labels on the near edges */
+  const zn = zb === 0 ? nf : 0, xn = xb === 0 ? nm : 0, zl = zn + (zn === 0 ? -0.4 : 0.4), xl = xn + (xn === 0 ? -0.5 : 0.5);
+  const sd = Math.hypot(P(0.5, 0, zl).x - P(1.5, 0, zl).x, P(0.5, 0, zl).y - P(1.5, 0, zl).y), step = sd < 30 ? 3 : sd < 46 ? 2 : 1;
+  g.textAlign = 'center'; g.fillStyle = '#cbd5e1'; g.font = '600 11px system-ui,sans-serif';
+  ms.forEach((k, i) => { if (i % step === 0) { const q = P(i + 0.5, 0, zl); g.fillText(mLab(k), q.x, q.y + 4); } });
+  g.font = '800 13px system-ui,sans-serif';
+  floors.forEach((f, j) => { const q = P(xl, 0, j + 0.5), tw = g.measureText(f).width + 16;
+    g.fillStyle = 'rgba(99,102,241,.32)'; g.beginPath(); (g.roundRect ? g.roundRect(q.x - tw / 2, q.y - 11, tw, 22, 11) : g.rect(q.x - tw / 2, q.y - 11, tw, 22)); g.fill();
+    g.fillStyle = '#e0e7ff'; g.fillText(f, q.x, q.y + 1); });
+  /* empty cells: a faint tile */
+  bars.forEach(b => { if (!b.tot) { const w = 0.3; poly([P(b.i + .5 - w, 0, b.j + .5 - w), P(b.i + .5 + w, 0, b.j + .5 - w), P(b.i + .5 + w, 0, b.j + .5 + w), P(b.i + .5 - w, 0, b.j + .5 + w)], 'rgba(148,163,184,.07)'); } });
+  /* bars, far to near */
+  const LIGHT = { top: 1.24, 'z+': 0.96, 'x-': 0.84, 'x+': 0.66, 'z-': 0.76 }, hov = F3.hover, w = 0.31;
+  bars.filter(b => b.tot).sort((a, b) => P(b.i + .5, 0, b.j + .5).d - P(a.i + .5, 0, a.j + .5).d).forEach(b => {
+    const isH = hov === b.f + '|' + b.k; g.globalAlpha = hov && !isH ? 0.5 : 1;
+    let y0 = 0;
+    b.segs.forEach((sg, si) => {
+      const y1 = y0 + Math.max(sg.v / top * maxH, 0.03), x0 = b.i + .5 - w, x1 = b.i + .5 + w, z0 = b.j + .5 - w, z1 = b.j + .5 + w;
+      const faces = [
+        { t: 'top', n: [0, 1, 0], v: [[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]] },
+        { t: 'z+', n: [0, 0, 1], v: [[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]] },
+        { t: 'z-', n: [0, 0, -1], v: [[x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0]] },
+        { t: 'x+', n: [1, 0, 0], v: [[x1, y0, z0], [x1, y0, z1], [x1, y1, z1], [x1, y1, z0]] },
+        { t: 'x-', n: [-1, 0, 0], v: [[x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0]] }];
+      faces.forEach(fc => {
+        const pts = fc.v.map(v => P(v[0], v[1], v[2])), nr = rot(fc.n[0], fc.n[1], fc.n[2]);
+        const cx = pts.reduce((t, p) => t + p.r[0], 0) / 4, cy = pts.reduce((t, p) => t + p.r[1], 0) / 4, cz = pts.reduce((t, p) => t + p.d, 0) / 4;
+        if (nr[0] * cx + nr[1] * cy + nr[2] * cz >= 0) return;               // faces away from the viewer
+        const f0 = LIGHT[fc.t] + (isH ? 0.12 : 0);
+        let fill;
+        if (fc.t === 'top') fill = shade(sg.color, f0);
+        else { const ys = pts.map(p => p.y), gr = g.createLinearGradient(0, Math.min(...ys), 0, Math.max(...ys)); gr.addColorStop(0, shade(sg.color, f0 * 1.1)); gr.addColorStop(1, shade(sg.color, f0 * 0.82)); fill = gr; }
+        poly(pts, fill, isH ? 'rgba(255,255,255,.95)' : 'rgba(255,255,255,.14)', isH ? 1.6 : 0.8);
+        F3.polys.push({ pts, f: b.f, k: b.k });
+      });
+      y0 = y1;
+    });
+    g.globalAlpha = 1;
+  });
+  /* values above the bars */
+  if (nm * nf <= 60 || hov) {
+    g.font = '700 11px system-ui,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.lineJoin = 'round';
+    bars.filter(b => b.tot && (nm * nf <= 60 || hov === b.f + '|' + b.k)).forEach(b => {
+      const ytop = b.segs.reduce((t, x) => t + Math.max(x.v / top * maxH, 0.03), 0), q = P(b.i + .5, ytop, b.j + .5), tx = d.fmt(d.get(b.c));
+      g.lineWidth = 3; g.strokeStyle = 'rgba(2,6,23,.75)'; g.strokeText(tx, q.x, q.y - 7); g.fillStyle = '#fff'; g.fillText(tx, q.x, q.y - 7);
+    });
+  }
+  g.textBaseline = 'alphabetic';
+}
+function f3Tip(f, k) {
+  const D0 = F3.data, c = D0.cells[f][k], N = D0.N[f], bs = Object.keys(c.B).sort((x, y) => c.B[y].size - c.B[x].size || natCmp(x, y));
+  return `<h4>Floor ${esc(f)}<span>${mLab(k)}</span></h4>` +
+    `<div class="r"><span>Lines running</span><b>${c.lines.size} / ${N}</b></div><div class="r"><span>Quantity</span><b>${Math.round(c.qty).toLocaleString('en-US')}</b></div>` +
+    `<div class="r"><span>Buyers</span><b>${bs.length}</b></div>` +
+    (bs.length ? '<hr>' + bs.map(n => `<div class="r bu"><span><i style="background:${esc(bcol(n))}"></i>${esc(n)}</span><span>${c.B[n].size} line${c.B[n].size > 1 ? 's' : ''} · ${fmtK(c.Q[n] || 0)}</span></div>`).join('') : '') +
+    `<hr><div class="r"><span>Style changeovers</span><b>${c.co.length}</b></div>` +
+    c.co.slice(0, 4).sort((a, b) => a.d - b.d).map(x => `<div style="color:#94a3b8;font-size:11px">${esc(x.l)}: ${esc(x.from || '-')} → ${esc(x.to || '-')} (${fmtD(x.d)})</div>`).join('') + (c.co.length > 4 ? `<div style="color:#94a3b8;font-size:11px">+ ${c.co.length - 4} more</div>` : '');
+}
+function f3Hover(e) {
+  const cv = $('f3d'), r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, tip = $('f3tip'); let hit = null;
+  for (let n = F3.polys.length - 1; n >= 0; n--) if (inPoly(x, y, F3.polys[n].pts)) { hit = F3.polys[n]; break; }
+  const key = hit ? hit.f + '|' + hit.k : null;
+  if (key !== F3.hover) { F3.hover = key; f3Req(); }
+  if (!hit) { tip.style.display = 'none'; return; }
+  tip.innerHTML = f3Tip(hit.f, hit.k); tip.style.display = 'block';
+  const bw = $('f3box').clientWidth, bh = $('f3box').clientHeight, tw = tip.offsetWidth, th = tip.offsetHeight;
+  tip.style.left = Math.max(8, Math.min(bw - tw - 8, x + 18)) + 'px'; tip.style.top = Math.max(8, Math.min(bh - th - 8, y - th / 2)) + 'px';
+}
+function f3Loop() { if (!F3.auto) { F3.run = false; return; } F3.run = true; const b = $('f3box'); if (b && b.clientWidth) { F3.yaw += 0.006; draw3D(); } requestAnimationFrame(f3Loop); }
+(function () {
+  const cv = $('f3d'), tip = $('f3tip'); let drag = null;
+  cv.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, m: 0 }; try { cv.setPointerCapture(e.pointerId); } catch (x) {} cv.style.cursor = 'grabbing'; tip.style.display = 'none'; });
+  cv.addEventListener('pointermove', e => {
+    if (!drag) return f3Hover(e);
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.m += Math.abs(dx) + Math.abs(dy); drag.x = e.clientX; drag.y = e.clientY;
+    F3.yaw += dx * 0.008; F3.pitch = Math.max(0.1, Math.min(1.35, F3.pitch + dy * 0.006)); f3Req();
+  });
+  const end = e => { const tap = drag && drag.m < 5 && e.pointerType === 'touch'; drag = null; cv.style.cursor = 'grab'; if (tap) f3Hover(e); };
+  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+  cv.addEventListener('pointerleave', () => { if (drag) return; if (F3.hover) { F3.hover = null; f3Req(); } tip.style.display = 'none'; });
+  cv.addEventListener('wheel', e => { e.preventDefault(); F3.zoom = Math.max(0.5, Math.min(2.6, F3.zoom * Math.exp(-e.deltaY * 0.0012))); f3Req(); }, { passive: false });
+  cv.addEventListener('dblclick', () => { Object.assign(F3, F3_DEF); f3Req(); });
+  $('f3Reset').onclick = () => { Object.assign(F3, F3_DEF); f3Req(); };
+  $('f3Auto').onclick = e => { F3.auto = !F3.auto; e.target.classList.toggle('on', F3.auto); if (F3.auto && !F3.run) f3Loop(); };
+  $('fMet').onclick = e => { const m = e.target.dataset.m; if (!m) return; F3.metric = m; F3.hover = null; $('f3tip').style.display = 'none'; drawFloor(); };
+  if (window.ResizeObserver) new ResizeObserver(() => f3Req()).observe($('f3box'));
+})();
+
+/* ---- the page: chart + one card per floor ---- */
+const fHue = f => { let h = 0; for (const ch of f) h = (h * 31 + ch.charCodeAt(0)) % 360; return h; };
 function drawFloor(L) {
   const box = $('fl'); if (!box) return;
   L = L || lpBuild();
   const { F, lo, hi } = floorCalc(L), floors = Object.keys(F).sort(natCmp);
   const done = BUYERS.filter(b => CAL.plan[b.name] || CAL.err[b.name]).length;
-  if (lo === null) { $('fFrom').innerHTML = $('fTo').innerHTML = ''; $('fSel').innerHTML = '<option value="">All floors</option>'; $('fsum').innerHTML = '';
-    box.innerHTML = `<div class="panel"><div class="lpe">${!BUYERS.length ? 'Connect a buyer in Manage Buyer to see its plan here.' : done < BUYERS.length ? 'Loading...' : 'Nothing to show.'}</div></div>`; return; }
+  [...$('fMet').children].forEach(b => b.classList.toggle('on', b.dataset.m === F3.metric));
+  if (lo === null) {
+    $('fFrom').innerHTML = $('fTo').innerHTML = ''; $('fSel').innerHTML = '<option value="">All floors</option>'; $('fsum').innerHTML = ''; $('f3leg').innerHTML = ''; F3.data = null; draw3D();
+    box.innerHTML = `<div class="panel" style="grid-column:1/-1"><div class="lpe">${!BUYERS.length ? 'Connect a buyer in Manage Buyer to see its plan here.' : done < BUYERS.length ? 'Loading...' : 'Nothing to show.'}</div></div>`; return; }
   if (FL.from === null || FL.from < lo || FL.from > hi) FL.from = Math.min(hi, Math.max(lo, mKey(new Date())));
   if (FL.to === null || FL.to < lo || FL.to > hi) FL.to = hi;
   if (FL.to < FL.from) FL.to = FL.from;
@@ -790,30 +1004,43 @@ function drawFloor(L) {
   if (FL.floor && !F[FL.floor]) FL.floor = '';
   $('fSel').innerHTML = '<option value="">All floors</option>' + floors.map(f => `<option value="${esc(f)}">${esc(f)}</option>`).join(''); $('fSel').value = FL.floor;
   const shown = FL.floor ? [FL.floor] : floors, ms = []; for (let k = FL.from; k <= FL.to; k++) ms.push(k);
-  const col = n => (BUYERS.find(b => b.name === n) || {}).color || '#666666';
+  const m = F3.metric, fm = FM[m], cellOf = (f, k) => F[f].M[k] || emptyCell();
+  /* data for the 3D chart */
+  const cells = {}, N = {}; shown.forEach(f => { N[f] = F[f].lines.size; cells[f] = {}; ms.forEach(k => cells[f][k] = cellOf(f, k)); });
+  F3.data = { floors: shown, ms, cells, N };
+  /* legend under the chart */
+  const used = new Set(); shown.forEach(f => ms.forEach(k => Object.keys(cells[f][k].B).forEach(n => used.add(n))));
+  $('f3leg').innerHTML = fm.seg ? '<span style="margin-right:4px">Colour = buyer:</span>' + [...used].sort(natCmp).map(n => `<span class="lc"><i style="background:${esc(bcol(n))}"></i>${esc(n)}</span>`).join('')
+    : `<span class="lc"><i style="background:${fm.color}"></i>${fm.lab}</span>`;
+  /* one card per floor */
+  let gmax = 0; shown.forEach(f => ms.forEach(k => { gmax = Math.max(gmax, segsOf(cells[f][k], m).reduce((t, x) => t + x.v, 0)); })); gmax = gmax || 1;
   let tQty = 0, tCo = 0, tLines = 0, h = '';
   shown.forEach(f => {
-    const fl = F[f], N = fl.lines.size; let sq = 0, sc = 0, sl = 0, rows = '';
+    const n = N[f], hue = fHue(f); let sq = 0, sc = 0, sl = 0, rows = '', sp = ''; const bset = new Set();
     ms.forEach(k => {
-      const c = fl.M[k] || { lines: new Set(), qty: 0, B: {}, co: [] }, bs = Object.keys(c.B).sort((x, y) => c.B[y].size - c.B[x].size || natCmp(x, y));
-      sq += c.qty; sc += c.co.length; sl += c.lines.size;
+      const c = cells[f][k], bs = Object.keys(c.B).sort((x, y) => c.B[y].size - c.B[x].size || natCmp(x, y)), sg = segsOf(c, m), tot = sg.reduce((t, x) => t + x.v, 0);
+      sq += c.qty; sc += c.co.length; sl += c.lines.size; bs.forEach(b => bset.add(b));
       const z = v => v ? '' : ' z0';
-      rows += `<tr><td class="ln">${mLab(k)}</td><td class="${z(c.lines.size).trim()}"><b>${c.lines.size}</b> / ${N}</td><td class="q${z(c.qty)}">${Math.round(c.qty).toLocaleString('en-US')}</td>` +
-        `<td class="${z(bs.length).trim()}">${bs.length}</td><td class="fl">${bs.map(n => `<span class="sb by" style="background:${soft(col(n), .78)};border-color:${soft(col(n), .45)}">${esc(n)} · ${c.B[n].size} line${c.B[n].size > 1 ? 's' : ''}</span>`).join('')}</td>` +
-        (c.co.length ? `<td class="co" title="${esc(c.co.sort((a, b) => a.d - b.d).map(x => x.l + ': ' + (x.from || '-') + ' -> ' + (x.to || '-') + ' (' + fmtD(x.d) + ')').join('\n'))}">${c.co.length}</td>` : '<td class="z0">0</td>') + '</tr>';
+      rows += `<tr><td class="ln">${mLab(k)}</td><td class="${z(c.lines.size).trim()}"><b>${c.lines.size}</b> / ${n}</td><td class="q${z(c.qty)}">${Math.round(c.qty).toLocaleString('en-US')}</td>` +
+        `<td class="${z(bs.length).trim()}">${bs.length}</td><td class="fl">${bs.map(b => `<span class="sb by" style="background:${soft(bcol(b), .78)};border-color:${soft(bcol(b), .45)}">${esc(b)} · ${c.B[b].size} line${c.B[b].size > 1 ? 's' : ''}</span>`).join('')}</td>` +
+        (c.co.length ? `<td class="co" title="${esc(c.co.slice().sort((a, b) => a.d - b.d).map(x => x.l + ': ' + (x.from || '-') + ' -> ' + (x.to || '-') + ' (' + fmtD(x.d) + ')').join('\n'))}">${c.co.length}</td>` : '<td class="z0">0</td>') + '</tr>';
+      sp += `<div class="spc"><div class="spv">${tot ? fm.fmt(fm.get(c)) : ''}</div><div class="spw"><div class="spb" style="height:${tot ? Math.max(tot / gmax * 100, 2) : 0}%">` +
+        sg.map(x => `<i style="height:${x.v / tot * 100}%;background:${esc(x.color)}" title="${esc(x.n)}: ${esc(fm.fmt(x.v))}"></i>`).join('') + `</div></div><div class="spm">${mLab(k)}</div></div>`;
     });
-    tQty += sq; tCo += sc; tLines += N;
-    h += `<div class="panel"><div class="fh"><h2>Floor ${esc(f)}</h2><span>${N} line${N > 1 ? 's' : ''} in the Line Plan</span></div><div class="lpw"><table class="lp"><thead><tr><th class="ln">Month</th><th>Lines running</th><th>Quantity</th><th>Buyers</th><th>Lines per buyer</th><th>Style changeovers</th></tr></thead><tbody>${rows}` +
-      `<tr class="tot"><td class="ln">Total</td><td>avg ${(sl / ms.length).toFixed(1)} / ${N}</td><td>${Math.round(sq).toLocaleString('en-US')}</td><td></td><td></td><td>${sc}</td></tr></tbody></table></div></div>`;
+    tQty += sq; tCo += sc; tLines += n;
+    h += `<div class="fcard" style="--fg:linear-gradient(135deg,hsl(${hue},78%,55%),hsl(${(hue + 45) % 360},78%,45%))"><div class="fc-h"><div class="fc-b">${esc(f)}</div><div><h3>Floor ${esc(f)}</h3><span>${n} line${n > 1 ? 's' : ''} in the Line Plan</span></div></div>` +
+      `<div class="fc-k"><div><b>${Math.round(sq).toLocaleString('en-US')}</b><span>Quantity</span></div><div><b>${(sl / ms.length).toFixed(1)}</b><span>Avg lines</span></div><div><b>${bset.size}</b><span>Buyers</span></div><div><b>${sc}</b><span>Changeovers</span></div></div>` +
+      `<div class="sp">${sp}</div>` +
+      `<details class="fc-d"><summary>Month details</summary><div class="lpw"><table class="lp"><thead><tr><th class="ln">Month</th><th>Lines running</th><th>Quantity</th><th>Buyers</th><th>Lines per buyer</th><th>Style changeovers</th></tr></thead><tbody>${rows}` +
+      `<tr class="tot"><td class="ln">Total</td><td>avg ${(sl / ms.length).toFixed(1)} / ${n}</td><td>${Math.round(sq).toLocaleString('en-US')}</td><td></td><td></td><td>${sc}</td></tr></tbody></table></div></details></div>`;
   });
   const st = (v, lab, c) => `<div class="stat" style="--c:${c}"><b>${v}</b><span>${lab}</span></div>`;
-  $('fsum').innerHTML = st(shown.length, 'Floors', '#6366f1') + st(tLines, 'Lines', '#0ea5e9') + st(Math.round(tQty).toLocaleString('en-US'), 'Total qty', '#8b5cf6') + st(tCo, 'Changeovers', '#f59e0b');
+  $('fsum').innerHTML = st(shown.length, 'Floors', '#818cf8') + st(tLines, 'Lines', '#38bdf8') + st(Math.round(tQty).toLocaleString('en-US'), 'Total qty', '#c084fc') + st(tCo, 'Changeovers', '#fbbf24');
   box.innerHTML = h;
+  draw3D();
 }
 $('fFrom').onchange = e => { FL.from = +e.target.value; drawFloor(); }; $('fTo').onchange = e => { FL.to = +e.target.value; drawFloor(); };
 $('fSel').onchange = e => { FL.floor = e.target.value; drawFloor(); }; $('fRef').onclick = () => loadCal();
-
-
 
 /* ---------- notes ----------
    More data from every connected buyer is available the same way:  buyer.api + '?action=planall' | '?action=sheets' | '?action=sheet&name=...' | '?action=load&session=...' */
