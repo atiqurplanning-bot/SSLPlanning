@@ -107,7 +107,7 @@ table.lp{border-collapse:separate;border-spacing:0;font-size:12.5px;font-variant
 .lp td.r{background:#ef4444;color:#fff}
 .lp td.r .sb{border-color:rgba(255,255,255,.7)}
 .sb{display:inline-block;padding:2px 9px;border-radius:999px;border:1px solid rgba(0,0,0,.25);font-weight:600;font-size:12px;color:#0f172a}
-.sb.by{color:#fff;border-color:transparent}
+.sb.by{color:#1e293b}
 .lgd{display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--mute);margin-top:10px}
 .lgd i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:5px}
 .chk{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:8px 0;color:var(--head);text-transform:none;letter-spacing:0;margin:0}
@@ -321,42 +321,72 @@ function calSync() {                                 // called whenever the buye
   if (key === CAL.key) return;
   CAL.key = key; loadCal();
 }
+const CKEY = 'ssl-cache-v1';                       // last loaded data is kept in this browser so the page opens instantly
+const compactPa = pa => {
+  const keep = ['Line', 'Combined Line', 'Job', 'Core Style', 'PC5', 'Qty', 'Start', 'End', 'Learning'], data = {};
+  (pa.sessions || []).forEach(se => data[se] = ((pa.data || {})[se] || []).map(r => { const o = {}; keep.forEach(k => { if (r[k] != null && r[k] !== '') o[k] = r[k]; }); return o; }));
+  return { sessions: pa.sessions || [], data };
+};
+function calcOcc(b, pa) {
+  const occ = {};
+  pa.sessions.forEach(se => (pa.data[se] || []).forEach(r => {
+    const lines = [r['Line'], r['Combined Line']].map(x => String(x || '').trim()).filter(Boolean);
+    const s0 = parseDMY(r['Start']), e0 = parseDMY(r['End']);
+    if (!lines.length || !s0 || !e0 || e0 < s0) return;
+    const info = { job: r['Job'] || '', style: r['Core Style'] || r['PC5'] || '', qty: r['Qty'] || '', session: se };
+    for (let d = new Date(s0), n = 0; d <= e0 && n < 800; d.setDate(d.getDate() + 1), n++) {
+      if (isOff(b.name, d)) continue;
+      const o = occ[iso(d)] || (occ[iso(d)] = {});
+      lines.forEach(l => (o[l] || (o[l] = [])).push(info));
+    }
+  }));
+  return occ;
+}
+function firstOcc() { let f = null; Object.values(CAL.occ).forEach(o => Object.keys(o).forEach(k => { if (!f || k < f) f = k; })); CAL.first = f; }
+function saveCache() {
+  try {
+    const off = {}, ls = {};
+    Object.keys(CAL.off).forEach(n => off[n] = { hol: [...CAL.off[n].hol], wf: [...CAL.off[n].wf] });
+    Object.keys(CAL.lsel).forEach(n => { ls[n] = {}; Object.keys(CAL.lsel[n]).forEach(se => ls[n][se] = [...CAL.lsel[n][se]]); });
+    localStorage.setItem(CKEY, JSON.stringify({ buyers: BUYERS, plan: CAL.plan, off, lsel: ls, st: CAL.st }));
+  } catch (e) { /* storage full or blocked: the page just loads without the shortcut */ }
+}
+function loadCache() {
+  try {
+    const c = JSON.parse(localStorage.getItem(CKEY) || 'null'); if (!c || !Array.isArray(c.buyers)) return false;
+    BUYERS = c.buyers.map(clean).filter(b => b.name && b.api); CAL.plan = c.plan || {}; CAL.st = c.st || {};
+    Object.keys(c.off || {}).forEach(n => CAL.off[n] = { hol: new Set(c.off[n].hol), wf: new Set(c.off[n].wf) });
+    Object.keys(c.lsel || {}).forEach(n => { CAL.lsel[n] = {}; Object.keys(c.lsel[n]).forEach(se => CAL.lsel[n][se] = new Set(c.lsel[n][se])); });
+    BUYERS.forEach(b => { if (CAL.plan[b.name] && CAL.off[b.name]) CAL.occ[b.name] = calcOcc(b, CAL.plan[b.name]); });
+    firstOcc(); return BUYERS.length > 0;
+  } catch (e) { return false; }
+}
 async function loadCal() {
-  const st = $('cstat'); st.textContent = BUYERS.length ? 'Loading data from ' + BUYERS.length + ' buyer(s)...' : 'Connect a buyer in Manage Buyer to see its lines here.';
-  CAL.occ = {}; CAL.off = {}; CAL.plan = {}; CAL.err = {}; CAL.lsel = {}; CAL.st = {}; CAL.first = null; drawCal(); drawLP();
+  const st = $('cstat'), had = BUYERS.some(b => CAL.plan[b.name]);
+  st.textContent = BUYERS.length ? (had ? 'Updating ' : 'Loading data from ') + BUYERS.length + ' buyer(s)...' : 'Connect a buyer in Manage Buyer to see its lines here.';
+  CAL.err = {}; CAL.busy = true; drawCal(); drawLP();
   const errs = [];
   await Promise.all(BUYERS.map(async b => {
     try {
-      const pa = await getJ(b, 'action=planall');
-      CAL.plan[b.name] = pa;
-      const hol = new Set(), wf = new Set();
-      await Promise.all(pa.sessions.map(async se => {        // holidays / working Fridays are saved inside each session
+      const pa = compactPa(await getJ(b, 'action=planall'));
+      CAL.plan[b.name] = pa; drawLP();                      // the Line Plan page shows the plan rows as soon as they arrive
+      if (CAL.off[b.name]) { CAL.occ[b.name] = calcOcc(b, pa); drawCal(); }
+      const hol = new Set(), wf = new Set(), lsel = {}, stt = {};
+      await Promise.all(pa.sessions.map(async se => {        // holidays / working Fridays / ticked lines are saved inside each session
         try {
           const j = await getJ(b, 'action=load&session=' + encodeURIComponent(se));
           const raw = j.data ? JSON.parse(j.data) : {}, S = raw.S || {};
           const A = {}; Object.keys(raw.asg || {}).forEach(id => { const v = raw.asg[id]; A[id] = { line: v.line, start: v.start, f: v.f || 0, m: !!v.m }; });
-          (CAL.st[b.name] || (CAL.st[b.name] = {}))[se] = { asg: A, jobs: (raw.jobs || []).map(x => ({ id: x.id, style: x.style, qty: +x.qty || 0 })) };
+          stt[se] = { asg: A, jobs: (raw.jobs || []).map(x => ({ id: x.id, style: x.style, qty: +x.qty || 0 })) };
           parseHols(S.hol).forEach(x => hol.add(x)); parseHols(S.wf).forEach(x => wf.add(x));
-          if (Array.isArray(S.sel)) (CAL.lsel[b.name] || (CAL.lsel[b.name] = {}))[se] = new Set(S.sel);
+          if (Array.isArray(S.sel)) lsel[se] = new Set(S.sel);
         } catch (e) { /* no saved settings: only Fridays are off */ }
       }));
-      CAL.off[b.name] = { hol, wf };
-      const occ = {};
-      pa.sessions.forEach(se => (pa.data[se] || []).forEach(r => {
-        const lines = [r['Line'], r['Combined Line']].map(x => String(x || '').trim()).filter(Boolean);
-        const s0 = parseDMY(r['Start']), e0 = parseDMY(r['End']);
-        if (!lines.length || !s0 || !e0 || e0 < s0) return;
-        const info = { job: r['Job'] || '', style: r['Core Style'] || r['PC5'] || '', qty: r['Qty'] || '', session: se };
-        for (let d = new Date(s0), n = 0; d <= e0 && n < 800; d.setDate(d.getDate() + 1), n++) {
-          if (isOff(b.name, d)) continue;
-          const k = iso(d), o = occ[k] || (occ[k] = {});
-          lines.forEach(l => (o[l] || (o[l] = [])).push(info));
-          if (!CAL.first || k < CAL.first) CAL.first = k;
-        }
-      }));
-      CAL.occ[b.name] = occ;
-    } catch (e) { errs.push(b.name + ' (' + e.message + ')'); CAL.err[b.name] = e.message; }
+      CAL.off[b.name] = { hol, wf }; CAL.lsel[b.name] = lsel; CAL.st[b.name] = stt;
+      CAL.occ[b.name] = calcOcc(b, pa); firstOcc(); drawCal(); drawLP();
+    } catch (e) { errs.push(b.name + ' (' + e.message + ')'); CAL.err[b.name] = e.message; drawLP(); }
   }));
+  CAL.busy = false; saveCache();
   st.innerHTML = (BUYERS.length ? 'Updated ' + new Date().toLocaleTimeString() : st.textContent) +
     (errs.length ? ' · <b>could not read: ' + esc(errs.join(', ')) + '. Deploy the latest Code.gs as a New version.</b>' : '');
   if (!CAL.init && CAL.first) {                       // first load: if nothing is planned in the chosen range, jump to where the data starts
@@ -430,6 +460,7 @@ $('cRef').onclick = () => loadCal();
 const numQ = x => { const n = parseFloat(String(x ?? '').replace(/,/g, '')); return isNaN(n) ? 0 : n; };
 const fmtD = d => d.getDate() + '-' + MON[d.getMonth()] + '-' + String(d.getFullYear()).slice(2);
 const styleCol = st => { let h = 0; for (const ch of String(st)) h = (h * 31 + ch.charCodeAt(0)) % 360; return `hsl(${h},70%,80%)`; };
+const soft = (hex, k) => { const n = parseInt(String(hex).slice(1), 16), c = [n >> 16 & 255, n >> 8 & 255, n & 255].map(v => Math.round(v * (1 - k) + 255 * k)); return `rgb(${c})`; };
 const natCmp = (a, b) => a.localeCompare(b, undefined, { numeric: true });
 const isoDMY = t => String(t || '').length >= 10 ? t.slice(8, 10) + '-' + t.slice(5, 7) + '-' + t.slice(0, 4) : '';
 const parseAny = t => {                                          // dd-mm-yyyy, dd/mm/yyyy, d.m.yyyy or yyyy-mm-dd
@@ -508,7 +539,7 @@ function drawLP() {
   const per = BUYERS.map(b => CAL.err[b.name] ? `<b style="color:var(--err)">${esc(b.name)}: could not read (${esc(CAL.err[b.name])})</b>`
     : CAL.plan[b.name] ? `${esc(b.name)}: ${(CAL.plan[b.name].sessions || []).reduce((n, se) => n + ((CAL.plan[b.name].data || {})[se] || []).length, 0)} plan rows` : `${esc(b.name)}: loading...`).join(' · ');
   $('lstat').innerHTML = !BUYERS.length ? 'Connect a buyer in Manage Buyer to see its plan here.'
-    : (done < BUYERS.length ? 'Loading... ' : Object.keys(L).length + ' line(s) planned · ' + (allBad ? '<b style="color:var(--err)">' + allBad + ' line(s) with overlaps</b>' : 'no overlaps') + ' · ') + per;
+    : (done < BUYERS.length ? 'Loading... ' : Object.keys(L).length + ' line(s) planned · ' + (allBad ? '<b style="color:var(--err)">' + allBad + ' line(s) with overlaps</b>' : 'no overlaps') + ' · ') + per + (CAL.busy && done >= BUYERS.length ? ' · updating...' : '');
   const N = Math.max(1, ...names.map(l => L[l].length));
   let h = '<thead><tr><th class="ln">Line</th><th>Total Qty</th>';
   for (let i = 0; i < N; i++) h += '<th class="bs">Style</th><th>Buyer</th><th>Qty</th><th>Start</th><th>End</th>';
@@ -521,7 +552,7 @@ function drawLP() {
       if (!x) { h += '<td class="bs"></td><td></td><td></td><td></td><td></td>'; continue; }
       const r = x.red ? ' r' : '';
       h += `<td class="bs${r}"><span class="sb" style="background:${styleCol(x.style)}">${esc(x.style || '-')}</span></td>` +
-        `<td class="${r.trim()}"><span class="sb by" style="background:${esc(x.color)}">${esc(x.buyer)}</span></td>` +
+        `<td class="${r.trim()}"><span class="sb by" style="background:${soft(x.color, .78)};border-color:${soft(x.color, .45)}">${esc(x.buyer)}</span></td>` +
         `<td class="${r.trim()}">${x.qty.toLocaleString('en-US')}</td>` +
         `<td class="${x.red ? 'r' : x.ys ? 'y' : ''}">${fmtD(x.s)}</td><td class="${x.red ? 'r' : x.ye ? 'y' : ''}">${fmtD(x.e)}</td>`;
     }
@@ -534,6 +565,7 @@ $('lSearch').oninput = drawLP; $('lConf').onchange = drawLP; $('lRef').onclick =
 /* ---------- notes ----------
    More data from every connected buyer is available the same way:  buyer.api + '?action=planall' | '?action=sheets' | '?action=sheet&name=...' | '?action=load&session=...' */
 route();
+if (loadCache()) { render(); drawCal(); drawLP(); }
 loadBuyers();
 </script>
 </body>
