@@ -58,6 +58,9 @@ button{font-family:inherit}
 .brow b{display:block;font-size:16px;font-weight:700;color:var(--head)}
 .brow small{display:block;font-size:11.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .brow a{color:var(--pri)}
+.brow .acts{display:flex;gap:8px;align-items:center;flex-shrink:0}
+.btn.ghost.ed{color:var(--pri)}
+.brow input.rn{width:100%;max-width:320px;font-size:15px;font-weight:700;padding:6px 10px;margin:0}
 .empty{padding:22px;text-align:center;color:var(--mute);font-size:13px}
 /* dashboard controls */
 .ctl{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end}
@@ -255,15 +258,25 @@ async function loadBuyers() {
   } catch (e) { setMsg('Could not load buyers: ' + e.message); }
   render();
 }
+let EDIT = -1;                         // index of the buyer whose name is being edited (-1 = none)
 function render() {
   calSync();
   $('cnt').textContent = BUYERS.length ? BUYERS.length + ' connected' : '';
-  $('list').innerHTML = BUYERS.length ? BUYERS.map((b, i) =>
-    `<div class="brow" style="--c:${esc(b.color)}"><div class="i"><b>${esc(b.name)}</b>
+  $('list').innerHTML = BUYERS.length ? BUYERS.map((b, i) => {
+    const editing = i === EDIT;
+    return `<div class="brow" style="--c:${esc(b.color)}"><div class="i">${editing
+      ? `<input type="text" class="rn" id="rn" maxlength="60" value="${esc(b.name)}" autocomplete="off">`
+      : `<b>${esc(b.name)}</b>`}
       <small>${b.site ? `<a href="${esc(b.site)}" target="_blank" rel="noopener">${esc(b.site)}</a>` : 'no GitHub link'}</small>
       <small>${esc(b.api)}</small></div>
-      <button class="btn ghost" data-i="${i}">Disconnect</button></div>`).join('')
+      <div class="acts">${editing
+        ? `<button class="btn" style="margin:0;padding:6px 12px;font-size:12px" data-a="save" data-i="${i}">Save</button>
+           <button class="btn ghost" style="color:var(--mute)" data-a="cancel" data-i="${i}">Cancel</button>`
+        : `<button class="btn ghost ed" data-a="edit" data-i="${i}">Edit name</button>
+           <button class="btn ghost" data-a="del" data-i="${i}">Disconnect</button>`}</div></div>`;
+  }).join('')
     : '<div class="empty">No buyer connected yet.</div>';
+  if (EDIT >= 0 && $('rn')) { $('rn').focus(); $('rn').select(); }
 }
 function setMsg(t, ok) { $('msg').textContent = t || ''; $('msg').className = ok ? 'ok' : ''; }
 
@@ -305,11 +318,36 @@ $('connect').onclick = async () => {
   $('connect').disabled = false;
 };
 
+/* ---------- rename a buyer ---------- */
+const NAMED = ['plan', 'off', 'occ', 'lsel', 'st', 'err'];       // dashboard state that is keyed by buyer name
+function moveName(from, to) { NAMED.forEach(m => { if (CAL[m][from] !== undefined) { CAL[m][to] = CAL[m][from]; delete CAL[m][from]; } }); }
+async function renameBuyer(i) {
+  const old = BUYERS[i].name, nn = ($('rn').value || '').trim().slice(0, 60);
+  if (!nn) return setMsg('Enter the buyer name.');
+  if (nn === old) { EDIT = -1; setMsg(''); return render(); }
+  if (BUYERS.some((x, k) => k !== i && x.name.toLowerCase() === nn.toLowerCase())) return setMsg('A buyer with this name is already connected.');
+  const list = BUYERS.map((b, k) => k === i ? { ...b, name: nn } : b), oldKey = CAL.key;
+  moveName(old, nn);                                              // keep the loaded data so the dashboard does not reload
+  CAL.key = list.map(b => b.name + '|' + b.api).join(';');
+  try {
+    setMsg('Saving...', true);
+    await saveList(list); EDIT = -1; render(); saveCache(); drawCal(); drawLP();
+    setMsg('Renamed "' + old + '" to "' + nn + '".', true);
+  } catch (err) { moveName(nn, old); CAL.key = oldKey; setMsg(err.message); }
+}
 $('list').onclick = async e => {
-  const i = e.target.dataset.i; if (i == null) return;
-  if (!confirm('Disconnect ' + BUYERS[+i].name + '? (Its own sheet and site are not deleted.)')) return;
-  try { await saveList(BUYERS.filter((_, k) => k !== +i)); setMsg('Disconnected.', true); }
+  const a = e.target.dataset.a, i = +e.target.dataset.i; if (!a) return;
+  if (a === 'edit') { EDIT = i; setMsg(''); return render(); }
+  if (a === 'cancel') { EDIT = -1; setMsg(''); return render(); }
+  if (a === 'save') return renameBuyer(i);
+  if (!confirm('Disconnect ' + BUYERS[i].name + '? (Its own sheet and site are not deleted.)')) return;
+  try { EDIT = -1; await saveList(BUYERS.filter((_, k) => k !== i)); setMsg('Disconnected.', true); }
   catch (err) { setMsg(err.message); }
+};
+$('list').onkeydown = e => {
+  if (e.target.id !== 'rn') return;
+  if (e.key === 'Enter') { e.preventDefault(); renameBuyer(EDIT); }
+  else if (e.key === 'Escape') { EDIT = -1; setMsg(''); render(); }
 };
 
 /* ---------- Dashboard: day-wise line count timeline ---------- */
