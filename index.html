@@ -4,84 +4,122 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SSL Planning</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('ssl-theme')==='dark'?'dark':'light')}catch(e){document.documentElement.setAttribute('data-theme','light')}</script>
 <style>
 :root{
-  --bg:#f3efe6; --card:#fbf9f4; --ink:#1b1f2a; --mute:#6d6f78; --line:#d9d3c4;
-  --late:#d97706; --ok:#15803d; --err:#b3261e;
-  --f1:'Bricolage Grotesque',system-ui,sans-serif; --f2:'IBM Plex Mono',ui-monospace,monospace;
+  --bg:#f1f5f9; --card:#ffffff; --ink:#1e293b; --head:#0f172a; --mute:#64748b; --lab:#475569;
+  --line:#e2e8f0; --line2:#cbd5e1; --inp:#ffffff; --pri:#2563eb; --ok:#059669; --err:#dc2626; --shadow:0 1px 3px rgba(15,23,42,.08);
+  --g-bg:#dcfce7; --g-tx:#166534; --t-bg:#bbf7d0; --t-tx:#14532d; --z-bg:#f1f5f9; --z-tx:#94a3b8;
+  --dt-bg:#e2e8f0; --dt-tx:#334155; --wk-bg:#f1f5f9; --wk-tx:#64748b;
 }
-@media (prefers-color-scheme:dark){
-  :root{--bg:#14161c;--card:#1c1f27;--ink:#ece8dd;--mute:#9a9ca6;--line:#323744;--late:#f0a43a;--ok:#4ade80;--err:#ff6b5e}
+[data-theme="dark"]{
+  --bg:#0b1220; --card:#111a2e; --ink:#e2e8f0; --head:#f8fafc; --mute:#94a3b8; --lab:#a5b4cf;
+  --line:#22304a; --line2:#334155; --inp:#0b1220; --pri:#3b82f6; --ok:#34d399; --err:#f87171; --shadow:0 1px 3px rgba(0,0,0,.4);
+  --g-bg:#123524; --g-tx:#86efac; --t-bg:#166534; --t-tx:#dcfce7; --z-bg:#162033; --z-tx:#475569;
+  --dt-bg:#1e293b; --dt-tx:#cbd5e1; --wk-bg:#162033; --wk-tx:#94a3b8;
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f1);font-size:15px}
-.wrap{max-width:1100px;margin:0 auto;padding:22px 18px 60px}
-header{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between;border-bottom:3px solid var(--ink);padding-bottom:14px}
-h1{margin:0;font-size:clamp(30px,5vw,48px);font-weight:800;letter-spacing:-.02em;line-height:1}
-nav{display:inline-flex;border:1.5px solid var(--ink);border-radius:8px;overflow:hidden}
-nav a{font:600 14px var(--f1);color:var(--ink);text-decoration:none;padding:9px 16px}
-nav a+a{border-left:1.5px solid var(--ink)}
-nav a.on{background:var(--ink);color:var(--bg)}
-.page{display:none;margin-top:22px}
+body{font:13px/1.4 "Segoe UI",Roboto,Arial,sans-serif;margin:0;background:var(--bg);color:var(--ink);transition:background .2s,color .2s}
+/* top bar - same look as the buyer apps */
+#nav{display:flex;align-items:flex-end;gap:6px;padding:10px 18px 0;background:linear-gradient(90deg,#0f172a,#1e3a8a)}
+.brand{color:#fff;font-size:17px;font-weight:700;margin:0 24px 11px 0;letter-spacing:.3px}
+.tabs{display:flex;gap:4px}
+.tabs a{display:block;color:#cbd5e1;text-decoration:none;font-weight:600;font-size:13px;border-radius:8px 8px 0 0;padding:10px 20px}
+.tabs a:hover{background:rgba(255,255,255,.12)}
+.tabs a.on{background:var(--bg);color:var(--head)}
+#theme{margin:0 0 8px auto;width:38px;height:38px;padding:0;border:0;border-radius:8px;background:rgba(255,255,255,.14);color:#fff;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:.15s}
+#theme:hover{background:rgba(255,255,255,.28)}
+#theme svg{width:20px;height:20px}
+#theme .moon{display:none}
+[data-theme="dark"] #theme .sun{display:none}
+[data-theme="dark"] #theme .moon{display:block}
+.wrap{padding:14px 18px 50px}
+.page{display:none}
 .page.on{display:block}
-.panel{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:20px;margin-bottom:16px}
-.panel h2{margin:0 0 4px;font-size:20px;font-weight:800}
-.panel p.sub{margin:0 0 14px;font:400 12px var(--f2);color:var(--mute)}
-label{display:block;font:500 11px var(--f2);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:12px 0 5px}
-input[type=text]{width:100%;font:400 14px var(--f2);padding:10px 11px;border:1.5px solid var(--ink);border-radius:8px;background:var(--bg);color:var(--ink)}
-.btn{font:700 14px var(--f1);border:1.5px solid var(--ink);border-radius:8px;padding:11px 22px;cursor:pointer;background:var(--ink);color:var(--bg);margin-top:16px}
-.btn:disabled{opacity:.5;cursor:wait}
-.btn.ghost{background:transparent;color:var(--ink);margin:0;padding:6px 12px;font-size:12px}
-#msg{font:400 12px var(--f2);margin-top:12px;min-height:16px;color:var(--err)}
+#p-buyers{max-width:900px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin:0 0 14px;box-shadow:var(--shadow)}
+.panel h2{margin:0 0 4px;font-size:16px;font-weight:700;color:var(--head)}
+.panel p.sub{margin:0 0 12px;font-size:12.5px;color:var(--mute)}
+label{display:block;font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.4px;color:var(--lab);margin:12px 0 4px}
+input[type=text],input[type=date],input[type=number]{width:100%;font:inherit;border:1px solid var(--line2);border-radius:8px;padding:7px 10px;background:var(--inp);color:var(--head)}
+input:focus{outline:2px solid #93c5fd;border-color:var(--pri)}
+[data-theme="dark"] input[type=date]{color-scheme:dark}
+button{font-family:inherit}
+.btn{background:var(--pri);color:#fff;border:0;border-radius:8px;padding:9px 20px;font-size:13px;font-weight:600;cursor:pointer;box-shadow:0 1px 2px rgba(15,23,42,.18);margin-top:14px;transition:.15s}
+.btn:hover{filter:brightness(1.1)}
+.btn:disabled{opacity:.45;cursor:wait;filter:none}
+.btn.ghost{background:var(--card);color:var(--err);border:1px solid var(--line2);margin:0;padding:6px 12px;font-size:12px;box-shadow:none}
+#msg{font-size:12.5px;margin-top:10px;min-height:16px;color:var(--err)}
 #msg.ok{color:var(--ok)}
-.brow{display:flex;gap:12px;align-items:center;border:1.5px solid var(--line);border-left:6px solid var(--c);border-radius:8px;padding:11px 14px;margin:8px 0}
+.brow{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-left:6px solid var(--c);border-radius:10px;padding:10px 14px;margin:8px 0;background:var(--card)}
 .brow .i{flex:1;min-width:0}
-.brow b{display:block;font-size:18px;font-weight:800}
-.brow small{display:block;font:400 11px var(--f2);color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.brow a{color:inherit}
-.empty{padding:22px;text-align:center;color:var(--mute);font:400 13px var(--f2)}
-.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
-.bar>div{flex:1;min-width:170px}
-.bar label{margin-top:0}
-select{width:100%;font:400 14px var(--f2);padding:10px 11px;border:1.5px solid var(--ink);border-radius:8px;background:var(--bg);color:var(--ink)}
-.btn.sm{margin:0;padding:10px 16px;font-size:13px}
-#dmsg{font:400 12px var(--f2);margin:10px 0 0;min-height:16px;color:var(--mute)}
-#dmsg.err{color:var(--err)}
-.tscroll{overflow:auto;max-height:68vh;border:1px solid var(--line);border-radius:8px;margin-top:12px}
-table{border-collapse:collapse;width:100%;font-size:13px}
-th{position:sticky;top:0;background:var(--ink);color:var(--bg);text-align:left;font:500 11px var(--f2);letter-spacing:.06em;text-transform:uppercase;padding:9px 10px;white-space:nowrap}
-td{padding:7px 10px;border-top:1px solid var(--line);white-space:nowrap;max-width:320px;overflow:hidden;text-overflow:ellipsis}
-tr:hover td{background:color-mix(in srgb,var(--line) 35%,transparent)}
-</style>
+.brow b{display:block;font-size:16px;font-weight:700;color:var(--head)}
+.brow small{display:block;font-size:11.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brow a{color:var(--pri)}
+.empty{padding:22px;text-align:center;color:var(--mute);font-size:13px}
+/* dashboard controls */
+.ctl{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end}
+.ctl>div{min-width:130px}
+.ctl label{margin-top:0}
+.nb{background:var(--card);color:var(--ink);border:1px solid var(--line2);border-radius:8px;padding:8px 16px;font-size:13px;font-weight:600;cursor:pointer;box-shadow:0 1px 2px rgba(15,23,42,.1);transition:.15s}
+.nb:hover{filter:brightness(.96)}
+#to{font-size:13px;font-weight:600;padding:8px 0;color:var(--head)}
+#cstat{font-size:12px;color:var(--mute);margin:10px 0 0;min-height:16px}
+#cstat b{color:var(--err)}
+.tlw{overflow:auto;margin-top:12px;border:1px solid var(--line2);border-radius:10px;background:var(--card)}
+table.tl{border-collapse:separate;border-spacing:0;width:max-content;font-size:10.5px;font-weight:700;font-variant-numeric:tabular-nums}
+.tl td{height:26px;min-width:30px;width:30px;text-align:center;padding:0;border-right:1px solid var(--card);border-bottom:1px solid var(--card);white-space:nowrap}
+.tl td.lab{position:sticky;left:0;z-index:2;min-width:130px;width:130px;background:#0f172a;color:#fff;text-align:left;padding:0 10px;font-size:12px;overflow:hidden;text-overflow:ellipsis;border-right:2px solid var(--card)}
+.tl td.bl{background:#1e40af;border-left:6px solid var(--c)}
+.tl td.mo{color:#fff;text-align:left;padding-left:8px;font-size:12.5px;overflow:hidden;letter-spacing:.3px}
+.tl td.g{background:var(--g-bg);color:var(--g-tx)}
+.tl td.t{background:var(--t-bg);color:var(--t-tx);font-size:12px}
+.tl td.z{background:var(--z-bg);color:var(--z-tx)}
+.tl td.dt{background:var(--dt-bg);color:var(--dt-tx);cursor:pointer}
+.tl td.wk{background:var(--wk-bg);color:var(--wk-tx);font-weight:600}
+.tl td.f{background:#fde047;color:#713f12}
+.tl td.h{background:#ef4444;color:#fff}
+.tl td.sel{box-shadow:inset 0 0 0 2px #0f172a}
+[data-theme="dark"] .tl td.sel{box-shadow:inset 0 0 0 2px #fff}
+.tl td.td{outline:2px solid #15803d;outline-offset:-2px}
+.tl tr.br td:not(.lab){cursor:pointer}
+.det h3{margin:14px 0 6px;font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px;color:var(--head)}
+.det h3 i{width:12px;height:12px;border-radius:3px;background:var(--c)}
+.det h3 span{font-size:12px;font-weight:400;color:var(--mute)}
+table.dd{border-collapse:collapse;width:100%;font-size:12.5px}
+.dd th{text-align:left;font-size:10.5px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;color:var(--lab);padding:6px 10px;border-bottom:2px solid var(--line)}
+.dd td{padding:6px 10px;border-top:1px solid var(--line);white-space:nowrap}
+.tw{overflow-x:auto}
+</style></style>
 </head>
 <body>
+<div id="nav">
+  <div class="brand">SSL Planning</div>
+  <div class="tabs">
+    <a href="#dashboard" id="n-dashboard">Dashboard</a>
+    <a href="#buyers" id="n-buyers">Manage Buyer</a>
+  </div>
+  <button id="theme" title="Switch light / dark mode" aria-label="Switch light / dark mode">
+    <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+  </button>
+</div>
 <div class="wrap">
-  <header>
-    <h1>SSL Planning</h1>
-    <nav>
-      <a href="#dashboard" id="n-dashboard">Dashboard</a>
-      <a href="#buyers" id="n-buyers">Manage Buyer</a>
-    </nav>
-  </header>
 
-  <!-- PAGE 1: Dashboard (blank for now) -->
+  <!-- PAGE 1: Dashboard - day-wise line count timeline -->
   <section class="page" id="p-dashboard">
     <div class="panel">
-      <h2>Data from connected buyers</h2>
-      <p class="sub">Pick a buyer and any of its sheets. The data is read live from the connected link.</p>
-      <div class="bar">
-        <div><label for="dBuyer">Buyer</label><select id="dBuyer"></select></div>
-        <div><label for="dSheet">Data / sheet</label><select id="dSheet"></select></div>
-        <div><label for="dQ">Search</label><input type="text" id="dQ" placeholder="filter rows..." autocomplete="off"></div>
-        <button class="btn sm" id="dReload">Refresh</button>
-        <button class="btn sm" id="dCsv">Download CSV</button>
+      <div class="ctl">
+        <div><label for="cFrom">From</label><input type="date" id="cFrom"></div>
+        <div><label for="cDays">Days</label><input type="number" id="cDays" min="7" max="366" value="90"></div>
+        <div><label>To</label><div id="to"></div></div>
+        <button class="nb" id="cToday">Today</button>
+        <button class="nb" id="cRef">Refresh</button>
       </div>
-      <div id="dmsg"></div>
-      <div class="tscroll"><table><thead id="dh"></thead><tbody id="db"></tbody></table></div>
+      <div id="cstat"></div>
+      <div class="tlw"><table class="tl" id="tl"></table></div>
     </div>
+    <div class="panel det" id="cDet"></div>
   </section>
 
   <!-- PAGE 2: Manage Buyer -->
@@ -126,6 +164,13 @@ const clean = x => ({
   api: okApi(x.api) ? x.api : '', site: okSite(x.site) ? x.site : ''
 });
 
+/* ---------- light / dark mode (default: light) ---------- */
+$('theme').onclick = () => {
+  const dark = document.documentElement.getAttribute('data-theme') !== 'dark';
+  document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+  try { localStorage.setItem('ssl-theme', dark ? 'dark' : 'light'); } catch (e) {}
+};
+
 /* ---------- pages ---------- */
 function route() {
   const h = (location.hash || '#dashboard').slice(1) === 'buyers' ? 'buyers' : 'dashboard';
@@ -146,7 +191,7 @@ async function loadBuyers() {
   render();
 }
 function render() {
-  dashBuyers();
+  calSync();
   $('cnt').textContent = BUYERS.length ? BUYERS.length + ' connected' : '';
   $('list').innerHTML = BUYERS.length ? BUYERS.map((b, i) =>
     `<div class="brow" style="--c:${esc(b.color)}"><div class="i"><b>${esc(b.name)}</b>
@@ -202,61 +247,140 @@ $('list').onclick = async e => {
   catch (err) { setMsg(err.message); }
 };
 
-/* ---------- Dashboard: read any sheet of any connected buyer ---------- */
-let D = { headers: [], rows: [] };
-const dmsg = (t, err) => { $('dmsg').textContent = t || ''; $('dmsg').className = err ? 'err' : ''; };
+/* ---------- Dashboard: day-wise line count timeline ---------- */
+/* A line counts for a buyer on a day when one of its jobs runs on that line that day (Start to End).
+   Off days (Fridays unless the buyer marked a working Friday, and the buyer's holidays) are not counted -
+   the same way each buyer's own "Line Count" row works. Several sessions of one buyer are combined,
+   and a line is counted once even if two sessions use it on the same day. */
+const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MCOL = ['#6d28d9','#0f766e','#b91c1c','#1d4ed8','#a16207','#9d174d','#047857','#7c2d12','#4338ca','#0e7490','#86198f','#3f6212'];
+const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const fromIso = t => new Date(+t.slice(0, 4), +t.slice(5, 7) - 1, +t.slice(8, 10));
+const parseDMY = t => { const m = /^(\d{2})-(\d{2})-(\d{4})$/.exec(t || ''); return m ? new Date(+m[3], +m[2] - 1, +m[1]) : null; };
+let CAL = { from: iso(new Date()), days: 90, sel: null, occ: {}, off: {}, key: '', first: null, init: false };
 const getJ = async (b, qs) => { const j = await (await fetch(b.api + '?' + qs)).json(); if (!j.ok) throw new Error(j.error || 'server error'); return j; };
-
-function dashBuyers() {
-  const cur = $('dBuyer').value;
-  $('dBuyer').innerHTML = BUYERS.length ? BUYERS.map((b, i) => `<option value="${i}">${esc(b.name)}</option>`).join('') : '<option value="">No buyer connected</option>';
-  if (cur && BUYERS[+cur]) $('dBuyer').value = cur;
-  if (BUYERS.length && !$('dSheet').options.length) loadSheets();
-  if (!BUYERS.length) { $('dSheet').innerHTML = ''; D = { headers: [], rows: [] }; drawData(); dmsg('Connect a buyer in Manage Buyer first.'); }
+function parseHols(txt) {
+  const out = new Set();
+  String(txt || '').split(/[\s,;]+/).filter(Boolean).forEach(x => {
+    let m = x.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})$/), y, mo, d;
+    if (m) { d = +m[1]; mo = +m[2]; y = +m[3]; }
+    else if (m = x.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/)) { y = +m[1]; mo = +m[2]; d = +m[3]; }
+    else return;
+    const dt = new Date(y, mo - 1, d); if (dt.getMonth() === mo - 1) out.add(iso(dt));
+  });
+  return out;
 }
-async function loadSheets() {
-  const b = BUYERS[+$('dBuyer').value]; if (!b) return;
-  dmsg('Loading list of data...'); $('dSheet').innerHTML = '';
-  try {
-    const j = await getJ(b, 'action=sheets');
-    $('dSheet').innerHTML = j.sheets.map(n => `<option>${esc(n)}</option>`).join('');
-    if (!j.sheets.length) { D = { headers: [], rows: [] }; drawData(); return dmsg('No readable data in this buyer.'); }
-    loadSheet();
-  } catch (e) { D = { headers: [], rows: [] }; drawData(); dmsg('Could not read ' + b.name + ': ' + e.message + ' (deploy the latest Code.gs as a New version)', true); }
-}
-async function loadSheet() {
-  const b = BUYERS[+$('dBuyer').value], name = $('dSheet').value; if (!b || !name) return;
-  dmsg('Loading ' + name + '...');
-  try {
-    const j = await getJ(b, 'action=sheet&name=' + encodeURIComponent(name));
-    D = { headers: j.headers, rows: j.rows, total: j.total, truncated: j.truncated };
-    drawData();
-  } catch (e) { D = { headers: [], rows: [] }; drawData(); dmsg('Could not read "' + name + '": ' + e.message, true); }
-}
-function drawData() {
-  const q = $('dQ').value.trim().toLowerCase();
-  const rows = q ? D.rows.filter(r => r.some(c => c.toLowerCase().includes(q))) : D.rows, SHOW = 1000;
-  $('dh').innerHTML = D.headers.length ? '<tr>' + D.headers.map(h => `<th>${esc(h)}</th>`).join('') + '</tr>' : '';
-  $('db').innerHTML = rows.slice(0, SHOW).map(r => '<tr>' + r.map(c => `<td title="${esc(c)}">${esc(c)}</td>`).join('') + '</tr>').join('');
-  if (D.headers.length) dmsg(rows.length + (q ? ' matching rows' : ' rows') + (rows.length > SHOW ? ' (showing first ' + SHOW + ')' : '') + (D.truncated ? ' · sheet has ' + D.total + ' rows, only the first 5000 are loaded' : ''));
-}
-$('dBuyer').onchange = loadSheets; $('dSheet').onchange = loadSheet; $('dReload').onclick = loadSheet;
-$('dQ').oninput = drawData;
-$('dCsv').onclick = () => {
-  if (!D.headers.length) return;
-  const q = v => '"' + String(v).replace(/"/g, '""') + '"';
-  const csv = '\ufeff' + [D.headers, ...D.rows].map(r => r.map(q).join(',')).join('\r\n');
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-  a.download = (BUYERS[+$('dBuyer').value].name + ' - ' + $('dSheet').value + '.csv').replace(/[\\/:*?"<>|]/g, '_');
-  a.click(); URL.revokeObjectURL(a.href);
+const offKind = (name, d) => {                       // 'h' holiday, 'f' off Friday, '' working day
+  const o = CAL.off[name], k = iso(d);
+  if (o && o.hol.has(k)) return 'h';
+  if (d.getDay() === 5 && !(o && o.wf.has(k))) return 'f';
+  return '';
 };
+const isOff = (name, d) => !!offKind(name, d);
+
+function calSync() {                                 // called whenever the buyer list changes
+  const key = BUYERS.map(b => b.name + '|' + b.api).join(';');
+  if (key === CAL.key) return;
+  CAL.key = key; loadCal();
+}
+async function loadCal() {
+  const st = $('cstat'); st.textContent = BUYERS.length ? 'Loading data from ' + BUYERS.length + ' buyer(s)...' : 'Connect a buyer in Manage Buyer to see its lines here.';
+  CAL.occ = {}; CAL.off = {}; CAL.first = null; drawCal();
+  const errs = [];
+  await Promise.all(BUYERS.map(async b => {
+    try {
+      const pa = await getJ(b, 'action=planall');
+      const hol = new Set(), wf = new Set();
+      await Promise.all(pa.sessions.map(async se => {        // holidays / working Fridays are saved inside each session
+        try {
+          const j = await getJ(b, 'action=load&session=' + encodeURIComponent(se));
+          const S = (j.data ? JSON.parse(j.data) : {}).S || {};
+          parseHols(S.hol).forEach(x => hol.add(x)); parseHols(S.wf).forEach(x => wf.add(x));
+        } catch (e) { /* no saved settings: only Fridays are off */ }
+      }));
+      CAL.off[b.name] = { hol, wf };
+      const occ = {};
+      pa.sessions.forEach(se => (pa.data[se] || []).forEach(r => {
+        const lines = [r['Line'], r['Combined Line']].map(x => String(x || '').trim()).filter(Boolean);
+        const s0 = parseDMY(r['Start']), e0 = parseDMY(r['End']);
+        if (!lines.length || !s0 || !e0 || e0 < s0) return;
+        const info = { job: r['Job'] || '', style: r['Core Style'] || r['PC5'] || '', qty: r['Qty'] || '', session: se };
+        for (let d = new Date(s0), n = 0; d <= e0 && n < 800; d.setDate(d.getDate() + 1), n++) {
+          if (isOff(b.name, d)) continue;
+          const k = iso(d), o = occ[k] || (occ[k] = {});
+          lines.forEach(l => (o[l] || (o[l] = [])).push(info));
+          if (!CAL.first || k < CAL.first) CAL.first = k;
+        }
+      }));
+      CAL.occ[b.name] = occ;
+    } catch (e) { errs.push(b.name + ' (' + e.message + ')'); }
+  }));
+  st.innerHTML = (BUYERS.length ? 'Updated ' + new Date().toLocaleTimeString() : st.textContent) +
+    (errs.length ? ' · <b>could not read: ' + esc(errs.join(', ')) + '. Deploy the latest Code.gs as a New version.</b>' : '');
+  if (!CAL.init && CAL.first) {                       // first load: if nothing is planned in the chosen range, jump to where the data starts
+    CAL.init = true;
+    const a = CAL.from, b2 = iso(dayAt(CAL.days - 1));
+    const has = Object.values(CAL.occ).some(o => Object.keys(o).some(k => k >= a && k <= b2));
+    if (!has) CAL.from = CAL.first;
+  }
+  drawCal();
+}
+const dayAt = i => { const f = fromIso(CAL.from); return new Date(f.getFullYear(), f.getMonth(), f.getDate() + i); };
+const countOf = (name, k) => Object.keys((CAL.occ[name] || {})[k] || {}).length;
+
+function drawCal() {
+  $('cFrom').value = CAL.from; $('cDays').value = CAL.days;
+  $('to').textContent = fmtDMY(dayAt(CAL.days - 1));
+  const N = CAL.days, ok = BUYERS.filter(b => CAL.off[b.name]), today = iso(new Date());
+  const D = Array.from({ length: N }, (_, i) => dayAt(i));
+  let mo = '', dt = '', wk = '', tot = '';
+  for (let i = 0; i < N;) {                                 // month band
+    let j = i; while (j < N && D[j].getMonth() === D[i].getMonth() && D[j].getFullYear() === D[i].getFullYear()) j++;
+    mo += `<td class="mo" colspan="${j - i}" style="background:${MCOL[D[i].getMonth()]}">${MON[D[i].getMonth()]}-${String(D[i].getFullYear()).slice(2)}</td>`; i = j;
+  }
+  D.forEach(d => {
+    const k = iso(d), hol = ok.length && ok.every(b => offKind(b.name, d) === 'h'), fri = d.getDay() === 5 && (!ok.length || ok.every(b => offKind(b.name, d) !== '')) ;
+    const hc = hol ? 'h' : fri ? 'f' : '', sel = k === CAL.sel ? ' sel' : '', td = k === today ? ' td' : '';
+    dt += `<td class="dt ${hc}${sel}${td}" data-k="${k}">${d.getDate()}</td>`;
+    wk += `<td class="wk ${hc}">${'SMTWTFS'[d.getDay()]}</td>`;
+    const t = ok.reduce((n, b) => n + countOf(b.name, k), 0), allOff = ok.length && ok.every(b => isOff(b.name, d));
+    tot += `<td class="${allOff ? hc || 'f' : t ? 't' : 'z'}" data-k="${k}">${allOff ? '' : t || ''}</td>`;
+  });
+  let h = `<tr><td class="lab">Buyer:</td>${mo}</tr><tr><td class="lab">Line Count</td>${tot}</tr><tr><td class="lab"></td>${dt}</tr><tr><td class="lab"></td>${wk}</tr>`;
+  BUYERS.forEach(b => {
+    const loaded = !!CAL.off[b.name];
+    h += `<tr class="br"><td class="lab bl" style="--c:${esc(b.color)}" title="${esc(b.name)}">${esc(b.name)}${loaded ? '' : ' !'}</td>` + D.map(d => {
+      const k = iso(d), kind = loaded ? offKind(b.name, d) : '', c = loaded ? countOf(b.name, k) : 0;
+      return `<td class="${kind || (c ? 'g' : 'z')}" data-k="${k}" data-b="${esc(b.name)}">${kind ? '' : c || ''}</td>`;
+    }).join('') + '</tr>';
+  });
+  $('tl').innerHTML = h;
+  drawDet();
+}
+const fmtDMY = d => String(d.getDate()).padStart(2, '0') + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + d.getFullYear();
+function drawDet() {
+  const k = CAL.sel; if (!k) { $('cDet').innerHTML = '<div class="empty">Click a day to see which lines each buyer is using.</div>'; return; }
+  const d = fromIso(k);
+  let h = `<h2>${DAYS[d.getDay()]}, ${fmtDMY(d)}</h2>`, any = false;
+  BUYERS.filter(b => CAL.off[b.name]).forEach(b => {
+    const o = (CAL.occ[b.name] || {})[k] || {}, ls = Object.keys(o).sort((a, c) => a.localeCompare(c, undefined, { numeric: true }));
+    if (!ls.length) { const kd = offKind(b.name, d); if (kd) h += `<h3 style="--c:${esc(b.color)}"><i></i>${esc(b.name)} <span>${kd === 'h' ? 'holiday' : 'off day'}</span></h3>`; return; }
+    any = true;
+    h += `<h3 style="--c:${esc(b.color)}"><i></i>${esc(b.name)} <span>${ls.length} line${ls.length > 1 ? 's' : ''}</span></h3><div class="tw"><table class="dd"><thead><tr><th>Line</th><th>Job</th><th>Style</th><th>Qty</th><th>Session</th></tr></thead><tbody>` +
+      ls.map(l => o[l].map((x, i) => `<tr><td>${i ? '' : '<b>' + esc(l) + '</b>'}</td><td>${esc(x.job)}</td><td>${esc(x.style)}</td><td>${esc(x.qty)}</td><td>${esc(x.session)}</td></tr>`).join('')).join('') + '</tbody></table></div>';
+  });
+  if (!any) h += '<div class="empty">No line is in use on this day.</div>';
+  $('cDet').innerHTML = h;
+}
+$('tl').onclick = e => { const c = e.target.closest('td[data-k]'); if (!c) return; CAL.sel = c.dataset.k; drawCal(); };
+$('cFrom').onchange = () => { if ($('cFrom').value) { CAL.from = $('cFrom').value; drawCal(); } };
+$('cDays').onchange = () => { CAL.days = Math.max(7, Math.min(366, +$('cDays').value || 90)); drawCal(); };
+$('cToday').onclick = () => { CAL.from = iso(new Date()); CAL.sel = CAL.from; drawCal(); };
+$('cRef').onclick = () => loadCal();
 
 /* ---------- notes ----------
-   Every connected buyer's data can be fetched like this:
-   fetch(buyer.api + '?action=planall').then(r => r.json())
-     ->  {ok:true, sessions:['Fall','Spring'], data:{ Fall:[{Line, Job, Qty, Start, End, Shipment ...}], Spring:[...] }}
-   The session names come from each buyer's own script (Columbia: Fall/Spring, Levis: H1/H2, ...), nothing is hard-coded here. */
+   More data from every connected buyer is available the same way:  buyer.api + '?action=planall' | '?action=sheets' | '?action=sheet&name=...' | '?action=load&session=...' */
 route();
 loadBuyers();
 </script>
