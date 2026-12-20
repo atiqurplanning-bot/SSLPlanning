@@ -139,6 +139,31 @@ table.lp{border-collapse:separate;border-spacing:0;font-size:12.5px;font-variant
 .lp td.z0{color:var(--mute)}
 .lp tr.tot td:not(.ln){background-color:var(--lp-tq-bg);background-image:none;color:var(--lp-tq-tx);font-weight:800}
 .lp td.co{font-weight:800;cursor:help}
+.ftool{border-radius:18px;padding:18px 20px;position:relative;overflow:hidden}
+.ftool:before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,#6366f1,#8b5cf6,#ec4899)}
+.ft-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.ft-f{display:flex;align-items:center;gap:12px;padding:10px 16px 10px 10px;border-radius:16px;background:var(--bg);border:1px solid var(--line);transition:.15s}
+.ft-f:hover{border-color:var(--line2)}
+.ft-f:focus-within{border-color:#8b5cf6;box-shadow:0 0 0 3px rgba(139,92,246,.2)}
+.ft-ic{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:#fff;background:linear-gradient(135deg,#6366f1,#8b5cf6);box-shadow:0 5px 12px rgba(99,102,241,.35)}
+.ft-ic2{background:linear-gradient(135deg,#0ea5e9,#14b8a6);box-shadow:0 5px 12px rgba(14,165,233,.35)}
+.ft-ic svg{width:20px;height:20px}
+.ft-f label{margin:0 0 2px;font-size:10px;letter-spacing:.7px;color:var(--mute)}
+.ft-f select{appearance:none;-webkit-appearance:none;border:0;outline:0;background-color:transparent;color:var(--head);font:inherit;font-size:16px;font-weight:800;min-width:104px;padding:0 24px 0 0;cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 0 center;background-size:16px}
+.ft-f select option{color:var(--head);background:var(--card);font-weight:600}
+.ft-to{color:var(--mute);display:flex}
+.ft-to svg{width:20px;height:20px}
+.ft-ref{margin-left:auto;display:inline-flex;align-items:center;gap:8px;border:0;font:inherit;font-size:14px;font-weight:800;color:#fff;padding:13px 22px;border-radius:14px;cursor:pointer;
+  background:linear-gradient(135deg,#6366f1,#8b5cf6);box-shadow:0 8px 18px rgba(99,102,241,.38);transition:.15s}
+.ft-ref:hover{transform:translateY(-1px);filter:brightness(1.07)}
+.ft-ref:active{transform:none}
+.ft-ref svg{width:18px;height:18px}
+.ft-n{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:10px;margin-top:14px}
+.ft-note{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;font-size:12.5px;line-height:1.45;color:var(--lab);background:var(--bg);border:1px solid var(--line)}
+.ft-note b{color:var(--head)}
+.ft-note i{font-style:normal;flex-shrink:0;width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#fff;background:var(--c);box-shadow:0 4px 10px rgba(0,0,0,.18)}
+@media(max-width:620px){.ft-to{display:none}.ft-f{flex:1 1 100%}.ft-ref{margin-left:0;width:100%;justify-content:center}}
 .fhero{border-radius:20px;padding:24px 28px;margin-bottom:14px;color:#fff;display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between;
   background:radial-gradient(900px 320px at 88% -30%,rgba(56,189,248,.5),transparent 60%),radial-gradient(700px 320px at -5% 130%,rgba(236,72,153,.38),transparent 60%),linear-gradient(135deg,#1e1b4b,#312e81 55%,#4338ca);
   box-shadow:0 14px 34px rgba(49,46,129,.32)}
@@ -286,19 +311,16 @@ table.lp{border-collapse:separate;border-spacing:0;font-size:12.5px;font-variant
   <!-- PAGE: Floor Plan Analysis -->
   <section class="page" id="p-floor">
     <div class="fhero">
-      <div><h2>Floor Plan Analysis</h2><p>Every floor, month by month: lines running, quantity, buyers and style changeovers. Only lines that are in the Line Plan are counted.</p></div>
+      <div><h2>Floor Plan Analysis</h2></div>
       <div class="lsum fkpi" id="fsum"></div>
     </div>
-    <div class="panel">
-      <div class="lpt">
-        <div><label for="fFrom">From month</label><select id="fFrom"></select></div>
-        <div><label for="fTo">To month</label><select id="fTo"></select></div>
-        <div><label for="fSel">Floor</label><select id="fSel"></select></div>
-        <button class="nb" id="fRef">Refresh</button>
-      </div>
-      <div class="lgd">
-        <span class="lc">Quantity: each plan's qty is split across months by working days (Fridays and holidays excluded)</span>
-        <span class="lc">Changeover: a line's next plan has a different style, counted in the month the new style starts</span>
+    <div class="panel ftool">
+      <div class="ft-row">
+        <div class="ft-f"><span class="ft-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg></span><div><label for="fFrom">From month</label><select id="fFrom"></select></div></div>
+        <span class="ft-to" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        <div class="ft-f"><span class="ft-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg></span><div><label for="fTo">To month</label><select id="fTo"></select></div></div>
+        <div class="ft-f"><span class="ft-ic ft-ic2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5M3 17.5l9 5 9-5" opacity=".6"/></svg></span><div><label for="fSel">Floor</label><select id="fSel"></select></div></div>
+        <button class="ft-ref" id="fRef"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>Refresh</button>
       </div>
     </div>
     <div class="stage">
@@ -837,7 +859,8 @@ function floorCalc(L) {
         c.lines.add(l); c.qty += q; c.Q[x.buyer] = (c.Q[x.buyer] || 0) + q;
         (c.B[x.buyer] || (c.B[x.buyer] = new Set())).add(l);
       });
-      if (i) {
+      if (!i) { if (String(x.style || '').trim()) { cell(mKey(x.s)).co.push({ l, from: '', to: x.style, d: x.s }); seen(mKey(x.s)); } }   // the first style on a line counts too
+      else {
         const pv = bl[i - 1], a = String(pv.style || '').trim().toLowerCase(), b = String(x.style || '').trim().toLowerCase();
         if (a && b && a !== b) { cell(mKey(x.s)).co.push({ l, from: pv.style, to: x.style, d: x.s }); seen(mKey(x.s)); }
       }
@@ -953,7 +976,7 @@ function f3Tip(f, k) {
     `<div class="r"><span>Buyers</span><b>${bs.length}</b></div>` +
     (bs.length ? '<hr>' + bs.map(n => `<div class="r bu"><span><i style="background:${esc(bcol(n))}"></i>${esc(n)}</span><span>${c.B[n].size} line${c.B[n].size > 1 ? 's' : ''} · ${fmtK(c.Q[n] || 0)}</span></div>`).join('') : '') +
     `<hr><div class="r"><span>Style changeovers</span><b>${c.co.length}</b></div>` +
-    c.co.slice(0, 4).sort((a, b) => a.d - b.d).map(x => `<div style="color:#94a3b8;font-size:11px">${esc(x.l)}: ${esc(x.from || '-')} → ${esc(x.to || '-')} (${fmtD(x.d)})</div>`).join('') + (c.co.length > 4 ? `<div style="color:#94a3b8;font-size:11px">+ ${c.co.length - 4} more</div>` : '');
+    c.co.slice(0, 4).sort((a, b) => a.d - b.d).map(x => `<div style="color:#94a3b8;font-size:11px">${esc(x.l)}: ${esc(x.from || 'first style')} → ${esc(x.to || '-')} (${fmtD(x.d)})</div>`).join('') + (c.co.length > 4 ? `<div style="color:#94a3b8;font-size:11px">+ ${c.co.length - 4} more</div>` : '');
 }
 function f3Hover(e) {
   const cv = $('f3d'), r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, tip = $('f3tip'); let hit = null;
@@ -1023,7 +1046,7 @@ function drawFloor(L) {
       const z = v => v ? '' : ' z0';
       rows += `<tr><td class="ln">${mLab(k)}</td><td class="${z(c.lines.size).trim()}"><b>${c.lines.size}</b> / ${n}</td><td class="q${z(c.qty)}">${Math.round(c.qty).toLocaleString('en-US')}</td>` +
         `<td class="${z(bs.length).trim()}">${bs.length}</td><td class="fl">${bs.map(b => `<span class="sb by" style="background:${soft(bcol(b), .78)};border-color:${soft(bcol(b), .45)}">${esc(b)} · ${c.B[b].size} line${c.B[b].size > 1 ? 's' : ''}</span>`).join('')}</td>` +
-        (c.co.length ? `<td class="co" title="${esc(c.co.slice().sort((a, b) => a.d - b.d).map(x => x.l + ': ' + (x.from || '-') + ' -> ' + (x.to || '-') + ' (' + fmtD(x.d) + ')').join('\n'))}">${c.co.length}</td>` : '<td class="z0">0</td>') + '</tr>';
+        (c.co.length ? `<td class="co" title="${esc(c.co.slice().sort((a, b) => a.d - b.d).map(x => x.l + ': ' + (x.from || 'first style') + ' -> ' + (x.to || '-') + ' (' + fmtD(x.d) + ')').join('\n'))}">${c.co.length}</td>` : '<td class="z0">0</td>') + '</tr>';
       sp += `<div class="spc"><div class="spv">${tot ? fm.fmt(fm.get(c)) : ''}</div><div class="spw"><div class="spb" style="height:${tot ? Math.max(tot / gmax * 100, 2) : 0}%">` +
         sg.map(x => `<i style="height:${x.v / tot * 100}%;background:${esc(x.color)}" title="${esc(x.n)}: ${esc(fm.fmt(x.v))}"></i>`).join('') + `</div></div><div class="spm">${mLab(k)}</div></div>`;
     });
