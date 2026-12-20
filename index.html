@@ -94,24 +94,44 @@ table.dd{border-collapse:collapse;width:100%;font-size:12.5px}
 .tw{overflow-x:auto}
 
 /* line plan */
-.lpw{overflow:auto;margin-top:12px;border:1px solid var(--line2);border-radius:10px;background:var(--card);max-height:75vh}
+:root{--lp-hd:#0f172a;--lp-hd2:#1e293b;--lp-ln:#1e3a8a;--lp-tq-bg:#e0e7ff;--lp-tq-tx:#3730a3;--lp-alt:rgba(99,102,241,.055);--lp-hov:#eef2ff;--lp-gap-bg:#fef08a;--lp-gap-tx:#854d0e;--lp-ov-bg:#facc15;--lp-ov-tx:#422006;--lp-red-bg:#ef4444;--lp-red-tx:#fff;--lp-sep:#c7d2fe}
+[data-theme="dark"]{--lp-hd:#0b1220;--lp-hd2:#172036;--lp-ln:#1e3a8a;--lp-tq-bg:#1e2a4a;--lp-tq-tx:#c7d2fe;--lp-alt:rgba(129,140,248,.08);--lp-hov:#1a2540;--lp-gap-bg:#4a3d0b;--lp-gap-tx:#fde68a;--lp-ov-bg:#ca8a04;--lp-ov-tx:#fffbeb;--lp-red-bg:#b91c1c;--lp-red-tx:#fff;--lp-sep:#3b4a78}
+.lph{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:12px}
+.lph h2{margin:0;font-size:19px;font-weight:800;letter-spacing:.2px;color:var(--head)}
+.lph p{margin:3px 0 0;font-size:12.5px;color:var(--mute)}
+.lsum{display:flex;flex-wrap:wrap;gap:8px}
+.stat{display:flex;flex-direction:column;min-width:92px;padding:8px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);border-top:3px solid var(--c,#6366f1)}
+.stat b{font-size:19px;line-height:1.1;color:var(--head);font-variant-numeric:tabular-nums}
+.stat span{font-size:10.5px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--mute);margin-top:2px}
+.lpt{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;margin:4px 0 0}
+.lpt>div{min-width:200px}
+.lpt label{margin-top:0}
+.lgd{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--mute);margin:12px 0 0}
+.lgd .lc{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line);font-weight:600}
+.lgd .lc i{width:12px;height:12px;border-radius:4px;display:inline-block}
+.lpw{overflow:auto;margin-top:12px;border:1px solid var(--line2);border-radius:14px;background:var(--card);max-height:74vh;box-shadow:var(--shadow)}
 table.lp{border-collapse:separate;border-spacing:0;font-size:12.5px;font-variant-numeric:tabular-nums;white-space:nowrap;width:max-content;min-width:100%}
-.lp th{position:sticky;top:0;z-index:3;background:#0f172a;color:#fff;font-weight:700;padding:9px 10px;text-align:center;border-bottom:1px solid #334155}
-.lp td{padding:6px 10px;text-align:center;background:var(--card);border-bottom:1px solid var(--line);border-right:1px solid var(--line)}
-.lp th.ln,.lp td.ln{position:sticky;left:0;z-index:4;min-width:70px;background:#1e40af;color:#fff;font-weight:700}
-.lp th.ln{background:#1e3a8a}
-.lp td.tq{background:#e0e7ff;color:#1e3a8a;font-weight:700;min-width:80px}
-[data-theme="dark"] .lp td.tq{background:#1e2a4a;color:#c7d2fe}
-.lp .bs{border-left:3px solid #1e3a8a}
-.lp td.y{background:#fde047;color:#713f12;font-weight:700}
-.lp td.r{background:#ef4444;color:#fff}
-.lp td.r .sb{border-color:rgba(255,255,255,.7)}
-.sb{display:inline-block;padding:2px 9px;border-radius:999px;border:1px solid rgba(0,0,0,.25);font-weight:600;font-size:12px;color:#0f172a}
+.lp th{position:sticky;top:0;z-index:3;background:var(--lp-hd);color:#e2e8f0;font-weight:700;font-size:11px;letter-spacing:.6px;text-transform:uppercase;padding:11px 12px;text-align:center;border-bottom:2px solid #334155}
+.lp th.a{background:var(--lp-hd2)}
+.lp th.ln{left:0;z-index:5;background:linear-gradient(135deg,#1e3a8a,#312e81);color:#fff;text-align:left;padding-left:16px}
+.lp td{padding:7px 12px;text-align:center;background:var(--card);border-bottom:1px solid var(--line);color:var(--ink)}
+.lp tbody tr:nth-child(even) td{background-image:linear-gradient(rgba(148,163,184,.07),rgba(148,163,184,.07))}
+.lp td.a{background-image:linear-gradient(var(--lp-alt),var(--lp-alt))}
+.lp tbody tr:hover td{background-image:linear-gradient(var(--lp-hov),var(--lp-hov))}
+.lp td.ln{position:sticky;left:0;z-index:2;min-width:84px;text-align:left;padding-left:16px;background:linear-gradient(135deg,#1e40af,#3730a3);background-image:linear-gradient(135deg,#1e40af,#3730a3);color:#fff;font-weight:800;letter-spacing:.3px;border-bottom:1px solid rgba(255,255,255,.14)}
+.lp td.tq{background-color:var(--lp-tq-bg);background-image:none;color:var(--lp-tq-tx);font-weight:800;min-width:88px;border-right:2px solid var(--lp-sep)}
+.lp .bs{border-left:2px solid var(--lp-sep)}
+.lp td.q{font-weight:700}
+.lp td.y{background-color:var(--lp-ov-bg);background-image:none;color:var(--lp-ov-tx);font-weight:800;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.lp td.gp{background-color:var(--lp-gap-bg);background-image:none;color:var(--lp-gap-tx);font-weight:700}
+.lp td.gp b{font-weight:800;letter-spacing:.4px}
+.lp td.r{background-color:var(--lp-red-bg);background-image:none;color:var(--lp-red-tx);font-weight:700}
+.lp td.r .sb{border-color:rgba(255,255,255,.75)}
+.sb{display:inline-block;padding:3px 11px;border-radius:999px;border:1px solid rgba(15,23,42,.16);font-weight:700;font-size:11.5px;color:#1e293b;letter-spacing:.2px}
 .sb.by{color:#1e293b}
-.lgd{display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--mute);margin-top:10px}
-.lgd i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:5px}
-.chk{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:8px 0;color:var(--head);text-transform:none;letter-spacing:0;margin:0}
+.chk{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;padding:8px 0;color:var(--head);text-transform:none;letter-spacing:0;margin:0}
 .chk input{width:auto}
+.lpe{padding:34px;text-align:center;color:var(--mute)}
 </style>
 </head>
 <body>
@@ -148,13 +168,21 @@ table.lp{border-collapse:separate;border-spacing:0;font-size:12.5px;font-variant
   <!-- PAGE: Line Plan - every buyer's plan, line by line -->
   <section class="page" id="p-lineplan">
     <div class="panel">
-      <div class="ctl">
+      <div class="lph">
+        <div><h2>Line Plan</h2><p>Every buyer's plan on each line, in date order. Gaps between plans are shown in yellow.</p></div>
+        <div class="lsum" id="lsum"></div>
+      </div>
+      <div class="lpt">
         <div><label for="lSearch">Search</label><input type="text" id="lSearch" placeholder="Line, style or buyer" autocomplete="off"></div>
-        <label class="chk"><input type="checkbox" id="lConf"> Conflicts only</label>
+        <label class="chk"><input type="checkbox" id="lConf"> Overlaps only</label>
         <button class="nb" id="lRef">Refresh</button>
       </div>
       <div id="lstat" style="font-size:12px;color:var(--mute);margin:10px 0 0;min-height:16px"></div>
-      <div class="lgd"><span><i style="background:#fde047"></i>Dates overlap</span><span><i style="background:#ef4444"></i>Whole plan overlapped by another buyer's plan</span></div>
+      <div class="lgd">
+        <span class="lc"><i style="background:var(--lp-ov-bg)"></i>Dates overlap</span>
+        <span class="lc"><i style="background:var(--lp-red-bg)"></i>Plan fully inside another plan</span>
+        <span class="lc"><i style="background:var(--lp-gap-bg);border:1px solid rgba(0,0,0,.15)"></i>Gap between plans</span>
+      </div>
       <div class="lpw"><table class="lp" id="lp"></table></div>
     </div>
   </section>
@@ -524,41 +552,64 @@ function lpBuild() {
       if (!aIn && !bIn) { a.ye = true; b.ys = true; }
     }
   });
+  Object.keys(L).forEach(l => L[l] = withGaps(L[l]));
   return L;
+}
+/* A gap = working days between the end of one plan and the start of the next plan on the same line.
+   A day counts as a gap day unless it is an off day (Friday / holiday) for both neighbouring buyers. */
+function withGaps(bl) {
+  const out = []; let last = null;
+  bl.forEach(x => {
+    if (last && x.s > last.e) {
+      let a = null, z = null;
+      for (let d = new Date(last.e.getFullYear(), last.e.getMonth(), last.e.getDate() + 1), n = 0; d < x.s && n < 400; d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1), n++) {
+        if (isOff(last.buyer, d) && isOff(x.buyer, d)) continue;
+        if (!a) a = new Date(d); z = new Date(d);
+      }
+      if (a) out.push({ gap: true, s: a, e: z, qty: 0 });
+    }
+    out.push(x);
+    if (!last || x.e > last.e) last = x;
+  });
+  return out;
 }
 function drawLP() {
   const t = $('lp'); if (!t) return;
-  const loaded = BUYERS.filter(b => CAL.plan[b.name]).length;
   const L = lpBuild(), q = $('lSearch').value.trim().toLowerCase(), only = $('lConf').checked;
-  const bad = bl => bl.some(x => x.red || x.ys || x.ye);
+  const real = bl => bl.filter(x => !x.gap), bad = bl => real(bl).some(x => x.red || x.ys || x.ye);
   let names = Object.keys(L).sort(natCmp);
-  if (q) names = names.filter(l => l.toLowerCase().includes(q) || L[l].some(x => x.style.toLowerCase().includes(q) || x.buyer.toLowerCase().includes(q)));
+  if (q) names = names.filter(l => l.toLowerCase().includes(q) || real(L[l]).some(x => x.style.toLowerCase().includes(q) || x.buyer.toLowerCase().includes(q)));
   if (only) names = names.filter(l => bad(L[l]));
-  const allBad = Object.keys(L).filter(l => bad(L[l])).length;
+  const all = Object.keys(L), allBad = all.filter(l => bad(L[l])).length, gaps = all.reduce((n, l) => n + L[l].filter(x => x.gap).length, 0);
+  const plans = all.reduce((n, l) => n + real(L[l]).length, 0), tq = all.reduce((n, l) => n + real(L[l]).reduce((m, x) => m + x.qty, 0), 0);
+  const st = (v, lab, c) => `<div class="stat" style="--c:${c}"><b>${v}</b><span>${lab}</span></div>`;
+  $('lsum').innerHTML = st(all.length, 'Lines', '#6366f1') + st(BUYERS.length, 'Buyers', '#0ea5e9') + st(plans, 'Plans', '#14b8a6') +
+    st(allBad, 'Overlaps', '#facc15') + st(gaps, 'Gaps', '#f59e0b') + st(tq.toLocaleString('en-US'), 'Total qty', '#8b5cf6');
   const done = BUYERS.filter(b => CAL.plan[b.name] || CAL.err[b.name]).length;
   const per = BUYERS.map(b => CAL.err[b.name] ? `<b style="color:var(--err)">${esc(b.name)}: could not read (${esc(CAL.err[b.name])})</b>`
     : CAL.plan[b.name] ? `${esc(b.name)}: ${(CAL.plan[b.name].sessions || []).reduce((n, se) => n + ((CAL.plan[b.name].data || {})[se] || []).length, 0)} plan rows` : `${esc(b.name)}: loading...`).join(' · ');
   $('lstat').innerHTML = !BUYERS.length ? 'Connect a buyer in Manage Buyer to see its plan here.'
-    : (done < BUYERS.length ? 'Loading... ' : Object.keys(L).length + ' line(s) planned · ' + (allBad ? '<b style="color:var(--err)">' + allBad + ' line(s) with overlaps</b>' : 'no overlaps') + ' · ') + per + (CAL.busy && done >= BUYERS.length ? ' · updating...' : '');
+    : (done < BUYERS.length ? 'Loading... ' : '') + per + (CAL.busy ? ' · updating...' : '');
   const N = Math.max(1, ...names.map(l => L[l].length));
   let h = '<thead><tr><th class="ln">Line</th><th>Total Qty</th>';
-  for (let i = 0; i < N; i++) h += '<th class="bs">Style</th><th>Buyer</th><th>Qty</th><th>Start</th><th>End</th>';
+  for (let i = 0; i < N; i++) { const a = i % 2 ? ' a' : ''; h += `<th class="bs${a}">Style</th><th class="${a.trim()}">Buyer</th><th class="${a.trim()}">Qty</th><th class="${a.trim()}">Start</th><th class="${a.trim()}">End</th>`; }
   h += '</tr></thead><tbody>';
   names.forEach(l => {
     const bl = L[l];
-    h += `<tr><td class="ln">${esc(l)}</td><td class="tq">${bl.reduce((n, x) => n + x.qty, 0).toLocaleString('en-US')}</td>`;
+    h += `<tr><td class="ln">${esc(l)}</td><td class="tq">${real(bl).reduce((n, x) => n + x.qty, 0).toLocaleString('en-US')}</td>`;
     for (let i = 0; i < N; i++) {
-      const x = bl[i];
-      if (!x) { h += '<td class="bs"></td><td></td><td></td><td></td><td></td>'; continue; }
-      const r = x.red ? ' r' : '';
-      h += `<td class="bs${r}"><span class="sb" style="background:${styleCol(x.style)}">${esc(x.style || '-')}</span></td>` +
-        `<td class="${r.trim()}"><span class="sb by" style="background:${soft(x.color, .78)};border-color:${soft(x.color, .45)}">${esc(x.buyer)}</span></td>` +
-        `<td class="${r.trim()}">${x.qty.toLocaleString('en-US')}</td>` +
-        `<td class="${x.red ? 'r' : x.ys ? 'y' : ''}">${fmtD(x.s)}</td><td class="${x.red ? 'r' : x.ye ? 'y' : ''}">${fmtD(x.e)}</td>`;
+      const x = bl[i], a = i % 2 ? ' a' : '';
+      if (!x) { h += `<td class="bs${a}"></td><td class="${a.trim()}"></td><td class="${a.trim()}"></td><td class="${a.trim()}"></td><td class="${a.trim()}"></td>`; continue; }
+      if (x.gap) { h += `<td class="bs gp"><b>Gap</b></td><td class="gp">N/A</td><td class="gp">0</td><td class="gp">${fmtD(x.s)}</td><td class="gp">${fmtD(x.e)}</td>`; continue; }
+      const r = x.red ? ' r' : '', c = (r + a).trim();
+      h += `<td class="bs${a}${r}"><span class="sb" style="background:${styleCol(x.style)}">${esc(x.style || '-')}</span></td>` +
+        `<td class="${c}"><span class="sb by" style="background:${soft(x.color, .78)};border-color:${soft(x.color, .45)}">${esc(x.buyer)}</span></td>` +
+        `<td class="q ${c}">${x.qty.toLocaleString('en-US')}</td>` +
+        `<td class="${x.red ? 'r' : x.ys ? 'y' : a.trim()}">${fmtD(x.s)}</td><td class="${x.red ? 'r' : x.ye ? 'y' : a.trim()}">${fmtD(x.e)}</td>`;
     }
     h += '</tr>';
   });
-  t.innerHTML = h + (names.length ? '' : `<tr><td colspan="7" class="empty">${loaded ? 'Nothing to show.' : ''}</td></tr>`) + '</tbody>';
+  t.innerHTML = h + '</tbody>' + (names.length ? '' : `<caption class="lpe">${done < BUYERS.length ? 'Loading...' : 'Nothing to show.'}</caption>`);
 }
 $('lSearch').oninput = drawLP; $('lConf').onchange = drawLP; $('lRef').onclick = () => loadCal();
 
