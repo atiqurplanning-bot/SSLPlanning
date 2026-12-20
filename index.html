@@ -452,7 +452,7 @@ $('cRef').onclick = () => loadCal();
 
 /* ---------- Line Plan: every buyer's plan, line by line ---------- */
 /* Built the same way as the Line Plan page inside each buyer app, from the buyer's saved plan:
-   only the lines ticked in that buyer's Dashboard settings, jobs in order on each line, and jobs the buyer joined
+   every line that has jobs (the buyers' Dashboard tick boxes are ignored), jobs in order on each line, and jobs the buyer joined
    (merged) on a line shown as ONE block: Qty added up, Start of the first job, End of the last job, Style of the first job.
    End dates come from the buyer's plan sheet (the same values the buyer's Line Plan page shows).
    Yellow date cell = two plans on the same line overlap in dates (the end of the earlier one and the start of the later one).
@@ -469,7 +469,7 @@ const parseAny = t => {                                          // dd-mm-yyyy, 
   const dt = new Date(y, mo - 1, d); return dt.getMonth() === mo - 1 ? dt : null;
 };
 function lpBlocks(b, se, pa, L) {
-  let sel = (CAL.lsel[b.name] || {})[se]; if (sel && !sel.size) sel = null;     // an empty tick list never hides everything
+  const sel = null;                                              // every line that has jobs is shown; the buyers' tick boxes (admin or viewer) never hide a line here
   const rows = (pa.data[se] || []), st = (CAL.st[b.name] || {})[se];
   const push = (l, o) => (L[l] || (L[l] = [])).push({ buyer: b.name, color: b.color, ys: false, ye: false, red: false, ...o });
   const lineOf = r => String(r['Line'] || '').trim();
