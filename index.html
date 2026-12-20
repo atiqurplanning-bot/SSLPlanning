@@ -295,7 +295,7 @@ const MCOL = ['#6d28d9','#0f766e','#b91c1c','#1d4ed8','#a16207','#9d174d','#0478
 const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const fromIso = t => new Date(+t.slice(0, 4), +t.slice(5, 7) - 1, +t.slice(8, 10));
 const parseDMY = t => { const m = /^(\d{2})-(\d{2})-(\d{4})$/.exec(t || ''); return m ? new Date(+m[3], +m[2] - 1, +m[1]) : null; };
-let CAL = { from: iso(new Date()), days: 90, sel: null, occ: {}, off: {}, plan: {}, lsel: {}, st: {}, key: '', first: null, init: false };
+let CAL = { from: iso(new Date()), days: 90, sel: null, occ: {}, off: {}, plan: {}, err: {}, lsel: {}, st: {}, key: '', first: null, init: false };
 const getJ = async (b, qs) => { const j = await (await fetch(b.api + '?' + qs)).json(); if (!j.ok) throw new Error(j.error || 'server error'); return j; };
 function parseHols(txt) {
   const out = new Set();
@@ -323,7 +323,7 @@ function calSync() {                                 // called whenever the buye
 }
 async function loadCal() {
   const st = $('cstat'); st.textContent = BUYERS.length ? 'Loading data from ' + BUYERS.length + ' buyer(s)...' : 'Connect a buyer in Manage Buyer to see its lines here.';
-  CAL.occ = {}; CAL.off = {}; CAL.plan = {}; CAL.lsel = {}; CAL.st = {}; CAL.first = null; drawCal(); drawLP();
+  CAL.occ = {}; CAL.off = {}; CAL.plan = {}; CAL.err = {}; CAL.lsel = {}; CAL.st = {}; CAL.first = null; drawCal(); drawLP();
   const errs = [];
   await Promise.all(BUYERS.map(async b => {
     try {
@@ -355,7 +355,7 @@ async function loadCal() {
         }
       }));
       CAL.occ[b.name] = occ;
-    } catch (e) { errs.push(b.name + ' (' + e.message + ')'); }
+    } catch (e) { errs.push(b.name + ' (' + e.message + ')'); CAL.err[b.name] = e.message; }
   }));
   st.innerHTML = (BUYERS.length ? 'Updated ' + new Date().toLocaleTimeString() : st.textContent) +
     (errs.length ? ' · <b>could not read: ' + esc(errs.join(', ')) + '. Deploy the latest Code.gs as a New version.</b>' : '');
@@ -432,34 +432,42 @@ const fmtD = d => d.getDate() + '-' + MON[d.getMonth()] + '-' + String(d.getFull
 const styleCol = st => { let h = 0; for (const ch of String(st)) h = (h * 31 + ch.charCodeAt(0)) % 360; return `hsl(${h},70%,80%)`; };
 const natCmp = (a, b) => a.localeCompare(b, undefined, { numeric: true });
 const isoDMY = t => String(t || '').length >= 10 ? t.slice(8, 10) + '-' + t.slice(5, 7) + '-' + t.slice(0, 4) : '';
+const parseAny = t => {                                          // dd-mm-yyyy, dd/mm/yyyy, d.m.yyyy or yyyy-mm-dd
+  t = String(t || '').trim(); let m = t.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})/), y, mo, d;
+  if (m) { d = +m[1]; mo = +m[2]; y = +m[3]; } else if (m = t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/)) { y = +m[1]; mo = +m[2]; d = +m[3]; } else return null;
+  const dt = new Date(y, mo - 1, d); return dt.getMonth() === mo - 1 ? dt : null;
+};
 function lpBlocks(b, se, pa, L) {
-  const sel = (CAL.lsel[b.name] || {})[se], rows = (pa.data[se] || []);
-  const st = (CAL.st[b.name] || {})[se];
+  let sel = (CAL.lsel[b.name] || {})[se]; if (sel && !sel.size) sel = null;     // an empty tick list never hides everything
+  const rows = (pa.data[se] || []), st = (CAL.st[b.name] || {})[se];
   const push = (l, o) => (L[l] || (L[l] = [])).push({ buyer: b.name, color: b.color, ys: false, ye: false, red: false, ...o });
+  const lineOf = r => String(r['Line'] || '').trim();
   if (st && Object.keys(st.asg).length) {                        // exact: the buyer's saved plan (merge flags + jobs)
     const J = {}; st.jobs.forEach(j => J[j.id] = j);
-    const byKey = {}; rows.forEach(r => (byKey[String(r['Line']).trim() + '|' + r['Start']] || (byKey[String(r['Line']).trim() + '|' + r['Start']] = [])).push(r));
-    const endOf = (id) => {
-      const a = st.asg[id], j = J[id], c = byKey[a.line + '|' + isoDMY(a.start)] || [];
-      const r = c.find(x => numQ(x['Qty']) === j.qty) || c[0]; return r ? parseDMY(r['End']) : null;
+    const byKey = {};
+    rows.forEach(r => { const d = parseAny(r['Start']); if (d) (byKey[lineOf(r) + '|' + iso(d)] || (byKey[lineOf(r) + '|' + iso(d)] = [])).push(r); });
+    const endOf = id => {
+      const a = st.asg[id], j = J[id], c = byKey[a.line + '|' + String(a.start).slice(0, 10)] || [];
+      const r = c.find(x => numQ(x['Qty']) === j.qty) || c[0]; return r ? parseAny(r['End']) : null;
     };
     const byLine = {};
-    Object.keys(st.asg).forEach(id => { if (J[id] && (!sel || sel.has(st.asg[id].line))) (byLine[st.asg[id].line] || (byLine[st.asg[id].line] = [])).push(id); });
+    Object.keys(st.asg).forEach(id => { const l = st.asg[id].line; if (J[id] && (!sel || sel.has(l))) (byLine[l] || (byLine[l] = [])).push(id); });
+    const before = Object.keys(L).length; let made = 0;
     Object.keys(byLine).forEach(l => {
       const ids = byLine[l].sort((x, y) => (st.asg[x].start < st.asg[y].start ? -1 : st.asg[x].start > st.asg[y].start ? 1 : st.asg[x].f - st.asg[y].f)), G = [];
       ids.forEach(id => { const g = G[G.length - 1]; if (st.asg[id].m && g && J[g[g.length - 1]].style == J[id].style) g.push(id); else G.push([id]); });
       G.forEach(g => {
-        const f = g[0], s0 = fromIso(st.asg[f].start);
-        let e0 = endOf(g[g.length - 1]); if (!e0) e0 = g.map(endOf).filter(Boolean).sort((x, y) => y - x)[0] || s0;
-        push(l, { style: String(J[f].style || '').trim(), qty: g.reduce((t, id) => t + J[id].qty, 0), s: s0, e: e0 });
+        const s0 = parseAny(st.asg[g[0]].start); if (!s0) return;
+        let e0 = endOf(g[g.length - 1]); if (!e0) e0 = g.map(endOf).filter(Boolean).sort((x, y) => y - x)[0]; if (!e0) return;
+        push(l, { style: String(J[g[0]].style || '').trim(), qty: g.reduce((t, id) => t + J[id].qty, 0), s: s0, e: e0 }); made++;
       });
     });
-    return;
+    if (made) return;                                            // otherwise fall through to the plan sheet below
   }
-  const byLine = {};                                            // fallback: plan sheet only (merged jobs are marked "None (merged)")
+  const byLine = {};                                            // plan sheet only (merged jobs are marked "None (merged)")
   rows.forEach(r => {
-    const l = String(r['Line'] || '').trim(), s0 = parseDMY(r['Start']), e0 = parseDMY(r['End']);
-    if (!l || !s0 || !e0 || (sel && !sel.has(l))) return;
+    const l = lineOf(r), s0 = parseAny(r['Start']), e0 = parseAny(r['End']);
+    if (!l || !s0 || !e0 || e0 < s0 || (sel && !sel.has(l))) return;
     (byLine[l] || (byLine[l] = [])).push({ r, s0, e0 });
   });
   Object.keys(byLine).forEach(l => {
@@ -496,9 +504,11 @@ function drawLP() {
   if (q) names = names.filter(l => l.toLowerCase().includes(q) || L[l].some(x => x.style.toLowerCase().includes(q) || x.buyer.toLowerCase().includes(q)));
   if (only) names = names.filter(l => bad(L[l]));
   const allBad = Object.keys(L).filter(l => bad(L[l])).length;
+  const done = BUYERS.filter(b => CAL.plan[b.name] || CAL.err[b.name]).length;
+  const per = BUYERS.map(b => CAL.err[b.name] ? `<b style="color:var(--err)">${esc(b.name)}: could not read (${esc(CAL.err[b.name])})</b>`
+    : CAL.plan[b.name] ? `${esc(b.name)}: ${(CAL.plan[b.name].sessions || []).reduce((n, se) => n + ((CAL.plan[b.name].data || {})[se] || []).length, 0)} plan rows` : `${esc(b.name)}: loading...`).join(' · ');
   $('lstat').innerHTML = !BUYERS.length ? 'Connect a buyer in Manage Buyer to see its plan here.'
-    : loaded < BUYERS.length ? 'Loading data from ' + (BUYERS.length - loaded) + ' buyer(s)...'
-    : Object.keys(L).length + ' line(s) planned · ' + (allBad ? '<b style="color:var(--err)">' + allBad + ' line(s) with overlaps</b>' : 'no overlaps');
+    : (done < BUYERS.length ? 'Loading... ' : Object.keys(L).length + ' line(s) planned · ' + (allBad ? '<b style="color:var(--err)">' + allBad + ' line(s) with overlaps</b>' : 'no overlaps') + ' · ') + per;
   const N = Math.max(1, ...names.map(l => L[l].length));
   let h = '<thead><tr><th class="ln">Line</th><th>Total Qty</th>';
   for (let i = 0; i < N; i++) h += '<th class="bs">Style</th><th>Buyer</th><th>Qty</th><th>Start</th><th>End</th>';
