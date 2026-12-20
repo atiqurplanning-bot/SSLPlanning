@@ -92,13 +92,34 @@ table.dd{border-collapse:collapse;width:100%;font-size:12.5px}
 .dd th{text-align:left;font-size:10.5px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;color:var(--lab);padding:6px 10px;border-bottom:2px solid var(--line)}
 .dd td{padding:6px 10px;border-top:1px solid var(--line);white-space:nowrap}
 .tw{overflow-x:auto}
-</style></style>
+
+/* line plan */
+.lpw{overflow:auto;margin-top:12px;border:1px solid var(--line2);border-radius:10px;background:var(--card);max-height:75vh}
+table.lp{border-collapse:separate;border-spacing:0;font-size:12.5px;font-variant-numeric:tabular-nums;white-space:nowrap;width:max-content;min-width:100%}
+.lp th{position:sticky;top:0;z-index:3;background:#0f172a;color:#fff;font-weight:700;padding:9px 10px;text-align:center;border-bottom:1px solid #334155}
+.lp td{padding:6px 10px;text-align:center;background:var(--card);border-bottom:1px solid var(--line);border-right:1px solid var(--line)}
+.lp th.ln,.lp td.ln{position:sticky;left:0;z-index:4;min-width:70px;background:#1e40af;color:#fff;font-weight:700}
+.lp th.ln{background:#1e3a8a}
+.lp td.tq{background:#e0e7ff;color:#1e3a8a;font-weight:700;min-width:80px}
+[data-theme="dark"] .lp td.tq{background:#1e2a4a;color:#c7d2fe}
+.lp .bs{border-left:3px solid #1e3a8a}
+.lp td.y{background:#fde047;color:#713f12;font-weight:700}
+.lp td.r{background:#ef4444;color:#fff}
+.lp td.r .sb{border-color:rgba(255,255,255,.7)}
+.sb{display:inline-block;padding:2px 9px;border-radius:999px;border:1px solid rgba(0,0,0,.25);font-weight:600;font-size:12px;color:#0f172a}
+.sb.by{color:#fff;border-color:transparent}
+.lgd{display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--mute);margin-top:10px}
+.lgd i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:5px}
+.chk{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:8px 0;color:var(--head);text-transform:none;letter-spacing:0;margin:0}
+.chk input{width:auto}
+</style>
 </head>
 <body>
 <div id="nav">
   <div class="brand">SSL Planning</div>
   <div class="tabs">
     <a href="#dashboard" id="n-dashboard">Dashboard</a>
+    <a href="#lineplan" id="n-lineplan">Line Plan</a>
     <a href="#buyers" id="n-buyers">Manage Buyer</a>
   </div>
   <button id="theme" title="Switch light / dark mode" aria-label="Switch light / dark mode">
@@ -122,6 +143,20 @@ table.dd{border-collapse:collapse;width:100%;font-size:12.5px}
       <div class="tlw"><table class="tl" id="tl"></table></div>
     </div>
     <div class="panel det" id="cDet"></div>
+  </section>
+
+  <!-- PAGE: Line Plan - every buyer's plan, line by line -->
+  <section class="page" id="p-lineplan">
+    <div class="panel">
+      <div class="ctl">
+        <div><label for="lSearch">Search</label><input type="text" id="lSearch" placeholder="Line, style or buyer" autocomplete="off"></div>
+        <label class="chk"><input type="checkbox" id="lConf"> Conflicts only</label>
+        <button class="nb" id="lRef">Refresh</button>
+      </div>
+      <div id="lstat" style="font-size:12px;color:var(--mute);margin:10px 0 0;min-height:16px"></div>
+      <div class="lgd"><span><i style="background:#fde047"></i>Dates overlap</span><span><i style="background:#ef4444"></i>Whole plan overlapped by another buyer's plan</span></div>
+      <div class="lpw"><table class="lp" id="lp"></table></div>
+    </div>
   </section>
 
   <!-- PAGE 2: Manage Buyer -->
@@ -175,8 +210,8 @@ $('theme').onclick = () => {
 
 /* ---------- pages ---------- */
 function route() {
-  const h = (location.hash || '#dashboard').slice(1) === 'buyers' ? 'buyers' : 'dashboard';
-  ['dashboard', 'buyers'].forEach(p => {
+  const hh = (location.hash || '#dashboard').slice(1), h = ['buyers', 'lineplan'].includes(hh) ? hh : 'dashboard';
+  ['dashboard', 'lineplan', 'buyers'].forEach(p => {
     $('p-' + p).classList.toggle('on', p === h);
     $('n-' + p).classList.toggle('on', p === h);
   });
@@ -260,7 +295,7 @@ const MCOL = ['#6d28d9','#0f766e','#b91c1c','#1d4ed8','#a16207','#9d174d','#0478
 const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const fromIso = t => new Date(+t.slice(0, 4), +t.slice(5, 7) - 1, +t.slice(8, 10));
 const parseDMY = t => { const m = /^(\d{2})-(\d{2})-(\d{4})$/.exec(t || ''); return m ? new Date(+m[3], +m[2] - 1, +m[1]) : null; };
-let CAL = { from: iso(new Date()), days: 90, sel: null, occ: {}, off: {}, key: '', first: null, init: false };
+let CAL = { from: iso(new Date()), days: 90, sel: null, occ: {}, off: {}, plan: {}, sel: {}, st: {}, key: '', first: null, init: false };
 const getJ = async (b, qs) => { const j = await (await fetch(b.api + '?' + qs)).json(); if (!j.ok) throw new Error(j.error || 'server error'); return j; };
 function parseHols(txt) {
   const out = new Set();
@@ -288,17 +323,21 @@ function calSync() {                                 // called whenever the buye
 }
 async function loadCal() {
   const st = $('cstat'); st.textContent = BUYERS.length ? 'Loading data from ' + BUYERS.length + ' buyer(s)...' : 'Connect a buyer in Manage Buyer to see its lines here.';
-  CAL.occ = {}; CAL.off = {}; CAL.first = null; drawCal();
+  CAL.occ = {}; CAL.off = {}; CAL.plan = {}; CAL.sel = {}; CAL.st = {}; CAL.first = null; drawCal(); drawLP();
   const errs = [];
   await Promise.all(BUYERS.map(async b => {
     try {
       const pa = await getJ(b, 'action=planall');
+      CAL.plan[b.name] = pa;
       const hol = new Set(), wf = new Set();
       await Promise.all(pa.sessions.map(async se => {        // holidays / working Fridays are saved inside each session
         try {
           const j = await getJ(b, 'action=load&session=' + encodeURIComponent(se));
-          const S = (j.data ? JSON.parse(j.data) : {}).S || {};
+          const raw = j.data ? JSON.parse(j.data) : {}, S = raw.S || {};
+          const A = {}; Object.keys(raw.asg || {}).forEach(id => { const v = raw.asg[id]; A[id] = { line: v.line, start: v.start, f: v.f || 0, m: !!v.m }; });
+          (CAL.st[b.name] || (CAL.st[b.name] = {}))[se] = { asg: A, jobs: (raw.jobs || []).map(x => ({ id: x.id, style: x.style, qty: +x.qty || 0 })) };
           parseHols(S.hol).forEach(x => hol.add(x)); parseHols(S.wf).forEach(x => wf.add(x));
+          if (Array.isArray(S.sel)) (CAL.sel[b.name] || (CAL.sel[b.name] = {}))[se] = new Set(S.sel);
         } catch (e) { /* no saved settings: only Fridays are off */ }
       }));
       CAL.off[b.name] = { hol, wf };
@@ -326,7 +365,7 @@ async function loadCal() {
     const has = Object.values(CAL.occ).some(o => Object.keys(o).some(k => k >= a && k <= b2));
     if (!has) CAL.from = CAL.first;
   }
-  drawCal();
+  drawCal(); drawLP();
 }
 const dayAt = i => { const f = fromIso(CAL.from); return new Date(f.getFullYear(), f.getMonth(), f.getDate() + i); };
 const countOf = (name, k) => Object.keys((CAL.occ[name] || {})[k] || {}).length;
@@ -380,6 +419,107 @@ $('cFrom').onchange = () => { if ($('cFrom').value) { CAL.from = $('cFrom').valu
 $('cDays').onchange = () => { CAL.days = Math.max(7, Math.min(366, +$('cDays').value || 90)); drawCal(); };
 $('cToday').onclick = () => { CAL.from = iso(new Date()); CAL.sel = CAL.from; drawCal(); };
 $('cRef').onclick = () => loadCal();
+
+/* ---------- Line Plan: every buyer's plan, line by line ---------- */
+/* Built the same way as the Line Plan page inside each buyer app, from the buyer's saved plan:
+   only the lines ticked in that buyer's Dashboard settings, jobs in order on each line, and jobs the buyer joined
+   (merged) on a line shown as ONE block: Qty added up, Start of the first job, End of the last job, Style of the first job.
+   End dates come from the buyer's plan sheet (the same values the buyer's Line Plan page shows).
+   Yellow date cell = two plans on the same line overlap in dates (the end of the earlier one and the start of the later one).
+   Red block = the whole plan of that block falls inside another plan's dates. */
+const numQ = x => { const n = parseFloat(String(x ?? '').replace(/,/g, '')); return isNaN(n) ? 0 : n; };
+const fmtD = d => d.getDate() + '-' + MON[d.getMonth()] + '-' + String(d.getFullYear()).slice(2);
+const styleCol = st => { let h = 0; for (const ch of String(st)) h = (h * 31 + ch.charCodeAt(0)) % 360; return `hsl(${h},70%,80%)`; };
+const natCmp = (a, b) => a.localeCompare(b, undefined, { numeric: true });
+const isoDMY = t => String(t || '').length >= 10 ? t.slice(8, 10) + '-' + t.slice(5, 7) + '-' + t.slice(0, 4) : '';
+function lpBlocks(b, se, pa, L) {
+  const sel = (CAL.sel[b.name] || {})[se], rows = (pa.data[se] || []);
+  const st = (CAL.st[b.name] || {})[se];
+  const push = (l, o) => (L[l] || (L[l] = [])).push({ buyer: b.name, color: b.color, ys: false, ye: false, red: false, ...o });
+  if (st && Object.keys(st.asg).length) {                        // exact: the buyer's saved plan (merge flags + jobs)
+    const J = {}; st.jobs.forEach(j => J[j.id] = j);
+    const byKey = {}; rows.forEach(r => (byKey[String(r['Line']).trim() + '|' + r['Start']] || (byKey[String(r['Line']).trim() + '|' + r['Start']] = [])).push(r));
+    const endOf = (id) => {
+      const a = st.asg[id], j = J[id], c = byKey[a.line + '|' + isoDMY(a.start)] || [];
+      const r = c.find(x => numQ(x['Qty']) === j.qty) || c[0]; return r ? parseDMY(r['End']) : null;
+    };
+    const byLine = {};
+    Object.keys(st.asg).forEach(id => { if (J[id] && (!sel || sel.has(st.asg[id].line))) (byLine[st.asg[id].line] || (byLine[st.asg[id].line] = [])).push(id); });
+    Object.keys(byLine).forEach(l => {
+      const ids = byLine[l].sort((x, y) => (st.asg[x].start < st.asg[y].start ? -1 : st.asg[x].start > st.asg[y].start ? 1 : st.asg[x].f - st.asg[y].f)), G = [];
+      ids.forEach(id => { const g = G[G.length - 1]; if (st.asg[id].m && g && J[g[g.length - 1]].style == J[id].style) g.push(id); else G.push([id]); });
+      G.forEach(g => {
+        const f = g[0], s0 = fromIso(st.asg[f].start);
+        let e0 = endOf(g[g.length - 1]); if (!e0) e0 = g.map(endOf).filter(Boolean).sort((x, y) => y - x)[0] || s0;
+        push(l, { style: String(J[f].style || '').trim(), qty: g.reduce((t, id) => t + J[id].qty, 0), s: s0, e: e0 });
+      });
+    });
+    return;
+  }
+  const byLine = {};                                            // fallback: plan sheet only (merged jobs are marked "None (merged)")
+  rows.forEach(r => {
+    const l = String(r['Line'] || '').trim(), s0 = parseDMY(r['Start']), e0 = parseDMY(r['End']);
+    if (!l || !s0 || !e0 || (sel && !sel.has(l))) return;
+    (byLine[l] || (byLine[l] = [])).push({ r, s0, e0 });
+  });
+  Object.keys(byLine).forEach(l => {
+    let cur = null;
+    byLine[l].map((x, i) => ({ ...x, i })).sort((a, c) => a.s0 - c.s0 || a.i - c.i).forEach(({ r, s0, e0 }) => {
+      if (/^none \(merged\)/i.test(String(r['Learning'] || '').trim()) && cur) { cur.qty += numQ(r['Qty']); if (e0 > cur.e) cur.e = e0; return; }
+      cur = { style: String(r['Core Style'] || r['PC5'] || '').trim(), qty: numQ(r['Qty']), s: s0, e: e0 };
+      push(l, cur);
+    });
+  });
+}
+function lpBuild() {
+  const L = {};
+  BUYERS.forEach(b => { const pa = CAL.plan[b.name]; if (pa) pa.sessions.forEach(se => lpBlocks(b, se, pa, L)); });
+  Object.values(L).forEach(bl => {
+    bl.sort((a, b) => a.s - b.s || a.e - b.e);
+    for (let i = 0; i < bl.length; i++) for (let j = i + 1; j < bl.length; j++) {
+      const a = bl[i], b = bl[j];
+      if (b.s > a.e) continue;                                    // no overlap (list is sorted by start)
+      const aIn = a.s >= b.s && a.e <= b.e, bIn = b.s >= a.s && b.e <= a.e;
+      if (aIn) a.red = true;
+      if (bIn) b.red = true;
+      if (!aIn && !bIn) { a.ye = true; b.ys = true; }
+    }
+  });
+  return L;
+}
+function drawLP() {
+  const t = $('lp'); if (!t) return;
+  const loaded = BUYERS.filter(b => CAL.plan[b.name]).length;
+  const L = lpBuild(), q = $('lSearch').value.trim().toLowerCase(), only = $('lConf').checked;
+  const bad = bl => bl.some(x => x.red || x.ys || x.ye);
+  let names = Object.keys(L).sort(natCmp);
+  if (q) names = names.filter(l => l.toLowerCase().includes(q) || L[l].some(x => x.style.toLowerCase().includes(q) || x.buyer.toLowerCase().includes(q)));
+  if (only) names = names.filter(l => bad(L[l]));
+  const allBad = Object.keys(L).filter(l => bad(L[l])).length;
+  $('lstat').innerHTML = !BUYERS.length ? 'Connect a buyer in Manage Buyer to see its plan here.'
+    : loaded < BUYERS.length ? 'Loading data from ' + (BUYERS.length - loaded) + ' buyer(s)...'
+    : Object.keys(L).length + ' line(s) planned · ' + (allBad ? '<b style="color:var(--err)">' + allBad + ' line(s) with overlaps</b>' : 'no overlaps');
+  const N = Math.max(1, ...names.map(l => L[l].length));
+  let h = '<thead><tr><th class="ln">Line</th><th>Total Qty</th>';
+  for (let i = 0; i < N; i++) h += '<th class="bs">Style</th><th>Buyer</th><th>Qty</th><th>Start</th><th>End</th>';
+  h += '</tr></thead><tbody>';
+  names.forEach(l => {
+    const bl = L[l];
+    h += `<tr><td class="ln">${esc(l)}</td><td class="tq">${bl.reduce((n, x) => n + x.qty, 0).toLocaleString('en-US')}</td>`;
+    for (let i = 0; i < N; i++) {
+      const x = bl[i];
+      if (!x) { h += '<td class="bs"></td><td></td><td></td><td></td><td></td>'; continue; }
+      const r = x.red ? ' r' : '';
+      h += `<td class="bs${r}"><span class="sb" style="background:${styleCol(x.style)}">${esc(x.style || '-')}</span></td>` +
+        `<td class="${r.trim()}"><span class="sb by" style="background:${esc(x.color)}">${esc(x.buyer)}</span></td>` +
+        `<td class="${r.trim()}">${x.qty.toLocaleString('en-US')}</td>` +
+        `<td class="${x.red ? 'r' : x.ys ? 'y' : ''}">${fmtD(x.s)}</td><td class="${x.red ? 'r' : x.ye ? 'y' : ''}">${fmtD(x.e)}</td>`;
+    }
+    h += '</tr>';
+  });
+  t.innerHTML = h + (names.length ? '' : `<tr><td colspan="7" class="empty">${loaded ? 'Nothing to show.' : ''}</td></tr>`) + '</tbody>';
+}
+$('lSearch').oninput = drawLP; $('lConf').onchange = drawLP; $('lRef').onclick = () => loadCal();
 
 /* ---------- notes ----------
    More data from every connected buyer is available the same way:  buyer.api + '?action=planall' | '?action=sheets' | '?action=sheet&name=...' | '?action=load&session=...' */
