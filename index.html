@@ -3,262 +3,262 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Loading Portal</title>
+<title>SSL Planning</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#f3efe6; --card:#fbf9f4; --ink:#1b1f2a; --mute:#6d6f78; --line:#d9d3c4;
-  --late:#d97706; --ok:#15803d;
+  --late:#d97706; --ok:#15803d; --err:#b3261e;
   --f1:'Bricolage Grotesque',system-ui,sans-serif; --f2:'IBM Plex Mono',ui-monospace,monospace;
 }
 @media (prefers-color-scheme:dark){
-  :root{--bg:#14161c;--card:#1c1f27;--ink:#ece8dd;--mute:#9a9ca6;--line:#323744;--late:#f0a43a;--ok:#4ade80}
+  :root{--bg:#14161c;--card:#1c1f27;--ink:#ece8dd;--mute:#9a9ca6;--line:#323744;--late:#f0a43a;--ok:#4ade80;--err:#ff6b5e}
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f1);font-size:15px}
-.wrap{max-width:1280px;margin:0 auto;padding:22px 18px 60px}
+.wrap{max-width:1100px;margin:0 auto;padding:22px 18px 60px}
 header{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between;border-bottom:3px solid var(--ink);padding-bottom:14px}
-h1{margin:0;font-size:clamp(28px,5vw,46px);font-weight:800;letter-spacing:-.02em;line-height:1}
-h1 small{display:block;font:500 12px var(--f2);letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-bottom:8px}
-.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:8px;overflow:hidden}
-.seg button{font:600 13px var(--f1);background:transparent;color:var(--ink);border:0;padding:8px 13px;cursor:pointer}
-.seg button+button{border-left:1.5px solid var(--ink)}
-.seg button.on{background:var(--ink);color:var(--bg)}
-input[type=search]{font:400 13px var(--f2);padding:8px 10px;border:1.5px solid var(--ink);border-radius:8px;background:var(--card);color:var(--ink);width:190px}
-#status{font:400 12px var(--f2);color:var(--mute);margin:10px 0 0;min-height:18px}
-#status b{color:var(--late)}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:18px 0}
-.kpi{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:14px 16px}
-.kpi span{display:block;font:500 11px var(--f2);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
-.kpi b{display:block;font-size:34px;font-weight:800;letter-spacing:-.02em;margin-top:4px}
-.kpi.late b{color:var(--late)}
-.panel{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
-.panel h2{margin:0 0 12px;font-size:17px;font-weight:700;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-.panel h2 em{font:400 12px var(--f2);color:var(--mute);font-style:normal}
-.legend{display:flex;gap:14px;font:400 12px var(--f2);color:var(--mute)}
-.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
-.cb{background:var(--c)}
-.buyers{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin:18px 0 0}
-.buyer{display:block;text-decoration:none;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-top:6px solid var(--c);border-radius:10px;padding:14px 16px;transition:transform .12s,box-shadow .12s}
-.buyer:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.12)}
-.buyer h3{margin:0;font-size:22px;font-weight:800;letter-spacing:-.01em;display:flex;justify-content:space-between;align-items:center}
-.buyer h3 span{font:500 12px var(--f2);color:var(--mute)}
-.buyer .st{display:flex;gap:16px;margin-top:10px;font:400 12px var(--f2);color:var(--mute)}
-.buyer .st b{display:block;font:800 20px var(--f1);color:var(--ink)}
-.buyer.err{opacity:.6}
-/* gantt */
-.gscroll{overflow-x:auto}
-.gantt{min-width:720px;position:relative}
-.gaxis{display:flex;margin-left:150px;font:400 11px var(--f2);color:var(--mute);border-bottom:1px solid var(--line);height:20px;position:relative}
-.gaxis span{position:absolute;transform:translateX(-50%);top:0}
-.grow{display:flex;align-items:center;height:26px;border-bottom:1px dashed var(--line)}
-.glab{width:150px;flex:none;font:500 12px var(--f2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:8px}
-.gtrack{position:relative;flex:1;height:100%}
-.bar{position:absolute;top:5px;height:16px;border-radius:3px;opacity:.92;cursor:default;min-width:3px}
-.bar.late{outline:2px solid var(--late);outline-offset:1px}
-.today{position:absolute;top:20px;bottom:0;width:2px;background:var(--ok);opacity:.7;z-index:2}
-/* qty by line */
-.qrow{display:flex;align-items:center;gap:8px;margin:5px 0;font:500 12px var(--f2)}
-.qrow .n{width:150px;flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.qrow .t{flex:1;background:color-mix(in srgb,var(--line) 45%,transparent);height:16px;border-radius:3px;overflow:hidden}
-.qrow .t div{height:100%}
-.qrow .v{width:80px;text-align:right;flex:none}
-/* table */
-.tscroll{overflow:auto;max-height:560px;border:1px solid var(--line);border-radius:8px}
+h1{margin:0;font-size:clamp(30px,5vw,48px);font-weight:800;letter-spacing:-.02em;line-height:1}
+nav{display:inline-flex;border:1.5px solid var(--ink);border-radius:8px;overflow:hidden}
+nav a{font:600 14px var(--f1);color:var(--ink);text-decoration:none;padding:9px 16px}
+nav a+a{border-left:1.5px solid var(--ink)}
+nav a.on{background:var(--ink);color:var(--bg)}
+.page{display:none;margin-top:22px}
+.page.on{display:block}
+.panel{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:20px;margin-bottom:16px}
+.panel h2{margin:0 0 4px;font-size:20px;font-weight:800}
+.panel p.sub{margin:0 0 14px;font:400 12px var(--f2);color:var(--mute)}
+label{display:block;font:500 11px var(--f2);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:12px 0 5px}
+input[type=text]{width:100%;font:400 14px var(--f2);padding:10px 11px;border:1.5px solid var(--ink);border-radius:8px;background:var(--bg);color:var(--ink)}
+.btn{font:700 14px var(--f1);border:1.5px solid var(--ink);border-radius:8px;padding:11px 22px;cursor:pointer;background:var(--ink);color:var(--bg);margin-top:16px}
+.btn:disabled{opacity:.5;cursor:wait}
+.btn.ghost{background:transparent;color:var(--ink);margin:0;padding:6px 12px;font-size:12px}
+#msg{font:400 12px var(--f2);margin-top:12px;min-height:16px;color:var(--err)}
+#msg.ok{color:var(--ok)}
+.brow{display:flex;gap:12px;align-items:center;border:1.5px solid var(--line);border-left:6px solid var(--c);border-radius:8px;padding:11px 14px;margin:8px 0}
+.brow .i{flex:1;min-width:0}
+.brow b{display:block;font-size:18px;font-weight:800}
+.brow small{display:block;font:400 11px var(--f2);color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brow a{color:inherit}
+.empty{padding:22px;text-align:center;color:var(--mute);font:400 13px var(--f2)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.bar>div{flex:1;min-width:170px}
+.bar label{margin-top:0}
+select{width:100%;font:400 14px var(--f2);padding:10px 11px;border:1.5px solid var(--ink);border-radius:8px;background:var(--bg);color:var(--ink)}
+.btn.sm{margin:0;padding:10px 16px;font-size:13px}
+#dmsg{font:400 12px var(--f2);margin:10px 0 0;min-height:16px;color:var(--mute)}
+#dmsg.err{color:var(--err)}
+.tscroll{overflow:auto;max-height:68vh;border:1px solid var(--line);border-radius:8px;margin-top:12px}
 table{border-collapse:collapse;width:100%;font-size:13px}
-th{position:sticky;top:0;background:var(--ink);color:var(--bg);text-align:left;font:500 11px var(--f2);letter-spacing:.08em;text-transform:uppercase;padding:9px 10px;cursor:pointer;white-space:nowrap}
-td{padding:7px 10px;border-top:1px solid var(--line);white-space:nowrap}
-td.num{text-align:right;font-family:var(--f2)}
-td.dt{font-family:var(--f2)}
-tr:hover td{background:color-mix(in srgb,var(--line) 30%,transparent)}
-.tag{display:inline-block;font:600 11px var(--f2);padding:2px 7px;border-radius:99px;color:#fff}
-.tag.late{background:var(--late)} .tag.ok{background:var(--ok)}
-.empty{padding:26px;text-align:center;color:var(--mute);font:400 13px var(--f2)}
-@media(max-width:600px){input[type=search]{width:100%}}
+th{position:sticky;top:0;background:var(--ink);color:var(--bg);text-align:left;font:500 11px var(--f2);letter-spacing:.06em;text-transform:uppercase;padding:9px 10px;white-space:nowrap}
+td{padding:7px 10px;border-top:1px solid var(--line);white-space:nowrap;max-width:320px;overflow:hidden;text-overflow:ellipsis}
+tr:hover td{background:color-mix(in srgb,var(--line) 35%,transparent)}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <h1><small>All buyers</small>Loading Portal</h1>
-    <div class="ctl">
-      <div class="seg" id="fBrand"></div>
-      <div class="seg" id="fSess"></div>
-      <input type="search" id="q" placeholder="Search style, job, line...">
-    </div>
+    <h1>SSL Planning</h1>
+    <nav>
+      <a href="#dashboard" id="n-dashboard">Dashboard</a>
+      <a href="#buyers" id="n-buyers">Manage Buyer</a>
+    </nav>
   </header>
-  <p id="status">Loading...</p>
-  <section class="buyers" id="buyers"></section>
 
-  <section class="kpis" id="kpis"></section>
-
-  <section class="panel">
-    <h2>Line timeline <span class="legend" id="legend"></span></h2>
-    <div class="gscroll"><div class="gantt" id="gantt"></div></div>
+  <!-- PAGE 1: Dashboard (blank for now) -->
+  <section class="page" id="p-dashboard">
+    <div class="panel">
+      <h2>Data from connected buyers</h2>
+      <p class="sub">Pick a buyer and any of its sheets. The data is read live from the connected link.</p>
+      <div class="bar">
+        <div><label for="dBuyer">Buyer</label><select id="dBuyer"></select></div>
+        <div><label for="dSheet">Data / sheet</label><select id="dSheet"></select></div>
+        <div><label for="dQ">Search</label><input type="text" id="dQ" placeholder="filter rows..." autocomplete="off"></div>
+        <button class="btn sm" id="dReload">Refresh</button>
+        <button class="btn sm" id="dCsv">Download CSV</button>
+      </div>
+      <div id="dmsg"></div>
+      <div class="tscroll"><table><thead id="dh"></thead><tbody id="db"></tbody></table></div>
+    </div>
   </section>
 
-  <section class="panel">
-    <h2>Quantity by line <em id="qNote"></em></h2>
-    <div id="qty"></div>
-  </section>
+  <!-- PAGE 2: Manage Buyer -->
+  <section class="page" id="p-buyers">
+    <div class="panel">
+      <h2>Connect a buyer</h2>
+      <p class="sub">The buyer's data will be known by the name you type here.</p>
+      <label for="fName">1. Buyer name</label>
+      <input type="text" id="fName" placeholder="e.g. Columbia" autocomplete="off">
+      <label for="fApi">2. Apps Script link (ends with /exec)</label>
+      <input type="text" id="fApi" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off">
+      <label for="fSite">3. GitHub link</label>
+      <input type="text" id="fSite" placeholder="https://yourname.github.io/repo-name/" autocomplete="off">
+      <button class="btn" id="connect">4. Connect</button>
+      <div id="msg"></div>
+    </div>
 
-  <section class="panel">
-    <h2>All planned jobs <em id="tNote"></em></h2>
-    <div class="tscroll"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
+    <div class="panel">
+      <h2>Connected buyers</h2>
+      <p class="sub" id="cnt"></p>
+      <div id="list"></div>
+    </div>
   </section>
 </div>
 
 <script>
-/* ================= SETTINGS: paste your two Web app URLs (end with /exec) ================= */
-/* One line per buyer. To add a new buyer later, copy a line and change the 4 values.
-   api  = that buyer's Apps Script Web app URL (ends with /exec)
-   site = that buyer's GitHub Pages address (opens when you click the buyer card) */
-const BUYERS = [
-  { name: 'Columbia', color: '#1f6feb', api: 'https://script.google.com/macros/s/AKfycbzmQjekm6rD0IHM3NOunwEq-WqEyJs2jvpiNc6YWFD9tEbXO3RCzDQaCbwwrrDTAlltEw/exec',
-    site: 'https://atiqurplanning-bot.github.io/Columbia/' },
-  { name: 'Levis',    color: '#d6342b', api: 'https://script.google.com/macros/s/AKfycbwaCEH0a04aTTEJmHcQd3zWD208GVgzZViiA_zsXtd7VsDbHkIJxqxQvRDLxY6QpocAHQ/exec',
-    site: 'https://atiqurplanning-bot.github.io/levisplan/' }
-];
-const SESSIONS = ['Fall', 'Spring'];
-/* ========================================================================================== */
+/* ================= SETTINGS ================= */
+/* Paste the /exec URL of the "Portal Registry" script (Code_Registry.gs) here.
+   It stores the list of connected buyers so every person who opens SSL Planning sees the same list. */
+const REGISTRY_URL = '';
+/* ============================================ */
 
-let ALL = [], fb = 'All', fs = 'All', sortK = 'Start', sortD = 1;
+const PALETTE = ['#1f6feb','#d6342b','#16a34a','#9333ea','#d97706','#0891b2','#db2777','#4d7c0f'];
+let BUYERS = [];                       // [{name, color, api, site}] - every other page can use this list
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const num = v => { const n = parseFloat(String(v ?? '').replace(/,/g, '')); return isNaN(n) ? 0 : n; };
-const pd = s => { const m = /^(\d{2})-(\d{2})-(\d{4})$/.exec(s || ''); return m ? new Date(+m[3], +m[2]-1, +m[1]).getTime() : null; };
-const fmtD = t => { const d = new Date(t); return String(d.getDate()).padStart(2,'0')+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+d.getFullYear(); };
+const okApi = u => /^https:\/\/script\.google\.com\//.test(u);
+const okSite = u => /^https?:\/\//.test(u);
+const clean = x => ({
+  name: String(x.name || '').slice(0, 60),
+  color: /^#[0-9a-fA-F]{6}$/.test(x.color) ? x.color : '#666666',
+  api: okApi(x.api) ? x.api : '', site: okSite(x.site) ? x.site : ''
+});
 
-function normalise(r, src, sess) {
-  const start = pd(r['Start']), end = pd(r['End']), ship = pd(r['Shipment']);
-  return {
-    Brand: src.name, color: src.color, Session: sess,
-    Line: String(r['Line'] ?? ''), Job: r['Job'] || '',
-    Style: r['Core Style'] || r['PC5'] || '',
-    Qty: num(r['Qty']), Man: num(r['Manpower']), Eff: num(r['Efficiency']),
-    Start: r['Start'] || '', End: r['End'] || '', Ship: r['Shipment'] || '', Buy: r['Buy Date'] || '',
-    s: start, e: end, sh: ship,
-    late: end != null && ship != null && end > ship
-  };
-}
-
-async function fetchOne(src, sess) {
-  const res = await fetch(src.api + '?action=plan&session=' + sess);
-  const j = await res.json();
-  if (!j.ok) throw new Error(j.error || 'server error');
-  return j.data.map(r => normalise(r, src, sess));
-}
-
-async function load() {
-  const jobs = [];
-  BUYERS.forEach(s => SESSIONS.forEach(se => jobs.push({ s, se })));
-  const out = await Promise.allSettled(jobs.map(x => fetchOne(x.s, x.se)));
-  const fails = [];
-  ALL = [];
-  out.forEach((r, i) => {
-    if (r.status === 'fulfilled') ALL.push(...r.value);
-    else fails.push(jobs[i].s.name + ' ' + jobs[i].se + ' (' + r.reason.message + ')');
+/* ---------- pages ---------- */
+function route() {
+  const h = (location.hash || '#dashboard').slice(1) === 'buyers' ? 'buyers' : 'dashboard';
+  ['dashboard', 'buyers'].forEach(p => {
+    $('p-' + p).classList.toggle('on', p === h);
+    $('n-' + p).classList.toggle('on', p === h);
   });
-  $('status').innerHTML = ALL.length + ' jobs loaded · ' + new Date().toLocaleTimeString() +
-    (fails.length ? ' · <b>failed: ' + esc(fails.join(', ')) + '</b>' : '');
-  draw();
+}
+window.addEventListener('hashchange', route);
+
+/* ---------- buyer list (shared, stored by the Registry script) ---------- */
+async function loadBuyers() {
+  if (!REGISTRY_URL) { render(); return setMsg('Setup needed: paste the Registry URL into REGISTRY_URL in index.html.'); }
+  try {
+    const j = await (await fetch(REGISTRY_URL + '?action=list')).json();
+    if (j.ok && j.data) { const a = JSON.parse(j.data); if (Array.isArray(a)) BUYERS = a.map(clean).filter(b => b.name && b.api); }
+  } catch (e) { setMsg('Could not load buyers: ' + e.message); }
+  render();
+}
+function render() {
+  dashBuyers();
+  $('cnt').textContent = BUYERS.length ? BUYERS.length + ' connected' : '';
+  $('list').innerHTML = BUYERS.length ? BUYERS.map((b, i) =>
+    `<div class="brow" style="--c:${esc(b.color)}"><div class="i"><b>${esc(b.name)}</b>
+      <small>${b.site ? `<a href="${esc(b.site)}" target="_blank" rel="noopener">${esc(b.site)}</a>` : 'no GitHub link'}</small>
+      <small>${esc(b.api)}</small></div>
+      <button class="btn ghost" data-i="${i}">Disconnect</button></div>`).join('')
+    : '<div class="empty">No buyer connected yet.</div>';
+}
+function setMsg(t, ok) { $('msg').textContent = t || ''; $('msg').className = ok ? 'ok' : ''; }
+
+/* ---------- save to the registry (password protected) ---------- */
+let KEY = ''; try { KEY = sessionStorage.getItem('pk') || ''; } catch (e) {}
+async function saveList(list) {
+  if (!KEY) { KEY = prompt('Enter the edit password') || ''; if (!KEY) throw new Error('Password needed'); }
+  const j = await (await fetch(REGISTRY_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ action: 'save', key: KEY, buyers: list }) })).json();
+  if (!j.ok) { if (/password/i.test(j.error || '')) { KEY = ''; try { sessionStorage.removeItem('pk'); } catch (e) {} } throw new Error(j.error || 'Save failed'); }
+  try { sessionStorage.setItem('pk', KEY); } catch (e) {}
+  BUYERS = list.map(clean); render();
 }
 
-function seg(id, opts, cur, cb) {
-  $(id).innerHTML = opts.map(o => `<button class="${o===cur?'on':''}" data-v="${o}">${o}</button>`).join('');
-  $(id).onclick = e => { const v = e.target.dataset.v; if (v) cb(v); };
-}
+/* ---------- Connect button ---------- */
+$('connect').onclick = async () => {
+  const b = { name: $('fName').value.trim(), api: $('fApi').value.trim(), site: $('fSite').value.trim(), color: PALETTE[BUYERS.length % PALETTE.length] };
+  if (!REGISTRY_URL) return setMsg('Setup needed: paste the Registry URL into REGISTRY_URL in index.html.');
+  if (!b.name) return setMsg('Enter the buyer name.');
+  if (!okApi(b.api)) return setMsg('The Apps Script link must start with https://script.google.com/');
+  if (!okSite(b.site)) return setMsg('The GitHub link must start with https://');
+  if (BUYERS.some(x => x.name.toLowerCase() === b.name.toLowerCase())) return setMsg('A buyer with this name is already connected.');
+  $('connect').disabled = true; setMsg('Testing the connection...', true);
+  try {
+    // check that the Apps Script really answers, and see which sessions this buyer has
+    const t = await (await fetch(b.api + '?action=sessions')).json();
+    if (!t.ok || !Array.isArray(t.sessions)) throw new Error('The Apps Script answered, but it is not the latest version (no sessions list)');
+    b.found = t.sessions.join(', ');
+  } catch (e) {
+    $('connect').disabled = false;
+    return setMsg('Could not connect: ' + e.message + '. Check the link, that it is deployed as a Web app for Anyone, and that the latest Code.gs version is deployed.');
+  }
+  try {
+    setMsg('Saving...', true);
+    await saveList([...BUYERS, b]);
+    ['fName', 'fApi', 'fSite'].forEach(i => $(i).value = '');
+    setMsg(b.name + ' connected. Sessions found: ' + (b.found || 'none') + '.', true);
+  } catch (e) { setMsg(e.message); }
+  $('connect').disabled = false;
+};
 
-function filtered() {
-  const q = $('q').value.trim().toLowerCase();
-  return ALL.filter(r =>
-    (fb === 'All' || r.Brand === fb) && (fs === 'All' || r.Session === fs) &&
-    (!q || [r.Style, r.Job, r.Line, r.Brand].join(' ').toLowerCase().includes(q)));
-}
+$('list').onclick = async e => {
+  const i = e.target.dataset.i; if (i == null) return;
+  if (!confirm('Disconnect ' + BUYERS[+i].name + '? (Its own sheet and site are not deleted.)')) return;
+  try { await saveList(BUYERS.filter((_, k) => k !== +i)); setMsg('Disconnected.', true); }
+  catch (err) { setMsg(err.message); }
+};
 
-function draw() {
-  seg('fBrand', ['All', ...BUYERS.map(s => s.name)], fb, v => { fb = v; draw(); });
-  seg('fSess', ['All', ...SESSIONS], fs, v => { fs = v; draw(); });
-  const rows = filtered();
-  buyerCards(); legend(); kpis(rows); gantt(rows); qty(rows); table(rows);
-}
+/* ---------- Dashboard: read any sheet of any connected buyer ---------- */
+let D = { headers: [], rows: [] };
+const dmsg = (t, err) => { $('dmsg').textContent = t || ''; $('dmsg').className = err ? 'err' : ''; };
+const getJ = async (b, qs) => { const j = await (await fetch(b.api + '?' + qs)).json(); if (!j.ok) throw new Error(j.error || 'server error'); return j; };
 
-function buyerCards() {
-  $('buyers').innerHTML = BUYERS.map(b => {
-    const r = ALL.filter(x => x.Brand === b.name), late = r.filter(x => x.late).length;
-    const lines = new Set(r.map(x => x.Line)).size, q = r.reduce((t, x) => t + x.Qty, 0);
-    return `<a class="buyer" style="--c:${b.color}" href="${esc(b.site)}" target="_blank" rel="noopener">
-      <h3>${esc(b.name)} <span>open &rarr;</span></h3>
-      <div class="st"><div><b>${r.length}</b>jobs</div><div><b>${lines}</b>lines</div><div><b>${q.toLocaleString()}</b>qty</div><div><b style="color:${late?'var(--late)':'inherit'}">${late}</b>late</div></div></a>`;
-  }).join('');
+function dashBuyers() {
+  const cur = $('dBuyer').value;
+  $('dBuyer').innerHTML = BUYERS.length ? BUYERS.map((b, i) => `<option value="${i}">${esc(b.name)}</option>`).join('') : '<option value="">No buyer connected</option>';
+  if (cur && BUYERS[+cur]) $('dBuyer').value = cur;
+  if (BUYERS.length && !$('dSheet').options.length) loadSheets();
+  if (!BUYERS.length) { $('dSheet').innerHTML = ''; D = { headers: [], rows: [] }; drawData(); dmsg('Connect a buyer in Manage Buyer first.'); }
 }
-function legend() {
-  $('legend').innerHTML = BUYERS.map(b => `<span><i class="cb" style="--c:${b.color}"></i>${esc(b.name)}</span>`).join('') + '<span>orange outline = ends after shipment</span>';
+async function loadSheets() {
+  const b = BUYERS[+$('dBuyer').value]; if (!b) return;
+  dmsg('Loading list of data...'); $('dSheet').innerHTML = '';
+  try {
+    const j = await getJ(b, 'action=sheets');
+    $('dSheet').innerHTML = j.sheets.map(n => `<option>${esc(n)}</option>`).join('');
+    if (!j.sheets.length) { D = { headers: [], rows: [] }; drawData(); return dmsg('No readable data in this buyer.'); }
+    loadSheet();
+  } catch (e) { D = { headers: [], rows: [] }; drawData(); dmsg('Could not read ' + b.name + ': ' + e.message + ' (deploy the latest Code.gs as a New version)', true); }
 }
+async function loadSheet() {
+  const b = BUYERS[+$('dBuyer').value], name = $('dSheet').value; if (!b || !name) return;
+  dmsg('Loading ' + name + '...');
+  try {
+    const j = await getJ(b, 'action=sheet&name=' + encodeURIComponent(name));
+    D = { headers: j.headers, rows: j.rows, total: j.total, truncated: j.truncated };
+    drawData();
+  } catch (e) { D = { headers: [], rows: [] }; drawData(); dmsg('Could not read "' + name + '": ' + e.message, true); }
+}
+function drawData() {
+  const q = $('dQ').value.trim().toLowerCase();
+  const rows = q ? D.rows.filter(r => r.some(c => c.toLowerCase().includes(q))) : D.rows, SHOW = 1000;
+  $('dh').innerHTML = D.headers.length ? '<tr>' + D.headers.map(h => `<th>${esc(h)}</th>`).join('') + '</tr>' : '';
+  $('db').innerHTML = rows.slice(0, SHOW).map(r => '<tr>' + r.map(c => `<td title="${esc(c)}">${esc(c)}</td>`).join('') + '</tr>').join('');
+  if (D.headers.length) dmsg(rows.length + (q ? ' matching rows' : ' rows') + (rows.length > SHOW ? ' (showing first ' + SHOW + ')' : '') + (D.truncated ? ' · sheet has ' + D.total + ' rows, only the first 5000 are loaded' : ''));
+}
+$('dBuyer').onchange = loadSheets; $('dSheet').onchange = loadSheet; $('dReload').onclick = loadSheet;
+$('dQ').oninput = drawData;
+$('dCsv').onclick = () => {
+  if (!D.headers.length) return;
+  const q = v => '"' + String(v).replace(/"/g, '""') + '"';
+  const csv = '\ufeff' + [D.headers, ...D.rows].map(r => r.map(q).join(',')).join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = (BUYERS[+$('dBuyer').value].name + ' - ' + $('dSheet').value + '.csv').replace(/[\\/:*?"<>|]/g, '_');
+  a.click(); URL.revokeObjectURL(a.href);
+};
 
-function kpis(rows) {
-  const lines = new Set(rows.map(r => r.Brand + '|' + r.Line));
-  const late = rows.filter(r => r.late).length;
-  const tot = rows.reduce((t, r) => t + r.Qty, 0);
-  $('kpis').innerHTML =
-    `<div class="kpi"><span>Planned jobs</span><b>${rows.length.toLocaleString()}</b></div>` +
-    `<div class="kpi"><span>Total quantity</span><b>${tot.toLocaleString()}</b></div>` +
-    `<div class="kpi"><span>Lines in use</span><b>${lines.size}</b></div>` +
-    `<div class="kpi late"><span>Ending after shipment</span><b>${late}</b></div>`;
-}
-
-function gantt(rows) {
-  const g = rows.filter(r => r.s != null && r.e != null);
-  if (!g.length) { $('gantt').innerHTML = '<div class="empty">No dated jobs to show.</div>'; return; }
-  const min = Math.min(...g.map(r => r.s)), max = Math.max(...g.map(r => r.e)), span = Math.max(max - min, 864e5);
-  const pct = t => ((t - min) / span * 100);
-  const groups = {};
-  g.forEach(r => { const k = r.Brand + ' · ' + r.Line; (groups[k] = groups[k] || []).push(r); });
-  const keys = Object.keys(groups).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
-  const ticks = 6;
-  let ax = '';
-  for (let i = 0; i <= ticks; i++) ax += `<span style="left:${i/ticks*100}%">${fmtD(min + span*i/ticks).slice(0,5)}</span>`;
-  const now = Date.now(), tl = now >= min && now <= max ? `<div class="today" style="left:calc(150px + (100% - 150px) * ${pct(now)/100})" title="Today"></div>` : '';
-  $('gantt').innerHTML = `<div class="gaxis">${ax}</div>${tl}` + keys.map(k => {
-    const bars = groups[k].map(r =>
-      `<div class="bar cb${r.late?' late':''}" style="--c:${r.color};left:${pct(r.s)}%;width:${Math.max((r.e - r.s)/span*100, .4)}%" title="${esc(r.Job||r.Style)} · ${r.Qty.toLocaleString()} pcs · ${r.Start} → ${r.End}${r.late?' · LATE (ship '+r.Ship+')':''}"></div>`).join('');
-    return `<div class="grow"><div class="glab" title="${esc(k)}">${esc(k)}</div><div class="gtrack">${bars}</div></div>`;
-  }).join('');
-}
-
-function qty(rows) {
-  const m = {};
-  rows.forEach(r => { const k = r.Brand + ' · ' + r.Line; m[k] = m[k] || { v: 0, color: r.color }; m[k].v += r.Qty; });
-  const ks = Object.keys(m).sort((a, b) => m[b].v - m[a].v), mx = Math.max(1, ...ks.map(k => m[k].v));
-  $('qNote').textContent = ks.length + ' lines';
-  $('qty').innerHTML = ks.length ? ks.map(k =>
-    `<div class="qrow"><div class="n" title="${esc(k)}">${esc(k)}</div><div class="t"><div class="cb" style="--c:${m[k].color};width:${m[k].v/mx*100}%"></div></div><div class="v">${m[k].v.toLocaleString()}</div></div>`).join('')
-    : '<div class="empty">No data.</div>';
-}
-
-const COLS = [['Brand','Brand'],['Session','Session'],['Line','Line'],['Job','Job'],['Style','Style'],['Qty','Qty'],['Start','Start','s'],['End','End','e'],['Ship','Shipment','sh'],['late','Status']];
-function table(rows) {
-  const key = (COLS.find(c => c[0] === sortK) || [])[2] || sortK;
-  rows = rows.slice().sort((a, b) => {
-    const x = a[key], y = b[key];
-    if (typeof x === 'number' || typeof y === 'number') return ((x ?? 1e15) - (y ?? 1e15)) * sortD;
-    return String(x).localeCompare(String(y), undefined, { numeric: true }) * sortD;
-  });
-  $('th').innerHTML = '<tr>' + COLS.map(c => `<th data-k="${c[0]}">${c[1]}${sortK===c[0]?(sortD>0?' ▲':' ▼'):''}</th>`).join('') + '</tr>';
-  $('th').onclick = e => { const k = e.target.dataset.k; if (!k) return; sortD = sortK === k ? -sortD : 1; sortK = k; table(filtered()); };
-  $('tNote').textContent = rows.length + ' rows';
-  $('tb').innerHTML = rows.length ? rows.map(r =>
-    `<tr><td>${esc(r.Brand)}</td><td>${esc(r.Session)}</td><td>${esc(r.Line)}</td><td>${esc(r.Job)}</td><td>${esc(r.Style)}</td>` +
-    `<td class="num">${r.Qty.toLocaleString()}</td><td class="dt">${esc(r.Start)}</td><td class="dt">${esc(r.End)}</td><td class="dt">${esc(r.Ship)}</td>` +
-    `<td><span class="tag ${r.late?'late':'ok'}">${r.late?'Late':'On time'}</span></td></tr>`).join('')
-    : '<tr><td colspan="10" class="empty">No rows.</td></tr>';
-}
-
-$('q').addEventListener('input', () => draw());
-load().catch(e => { $('status').textContent = 'Error: ' + e.message; });
+/* ---------- notes ----------
+   Every connected buyer's data can be fetched like this:
+   fetch(buyer.api + '?action=planall').then(r => r.json())
+     ->  {ok:true, sessions:['Fall','Spring'], data:{ Fall:[{Line, Job, Qty, Start, End, Shipment ...}], Spring:[...] }}
+   The session names come from each buyer's own script (Columbia: Fall/Spring, Levis: H1/H2, ...), nothing is hard-coded here. */
+route();
+loadBuyers();
 </script>
 </body>
 </html>
