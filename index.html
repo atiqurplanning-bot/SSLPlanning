@@ -143,6 +143,7 @@ table.lp{border-collapse:separate;border-spacing:0;font-size:12.5px;font-variant
   <div class="tabs">
     <a href="#dashboard" id="n-dashboard">Dashboard</a>
     <a href="#lineplan" id="n-lineplan">Line Plan</a>
+    <a href="#capacity" id="n-capacity">Capacity Analysis</a>
     <a href="#buyers" id="n-buyers">Manage Buyer</a>
   </div>
   <button id="theme" title="Switch light / dark mode" aria-label="Switch light / dark mode">
@@ -187,6 +188,31 @@ table.lp{border-collapse:separate;border-spacing:0;font-size:12.5px;font-variant
         <span class="lc"><i style="background:var(--lp-gap-bg);border:1px solid rgba(0,0,0,.15)"></i>Gap between plans</span>
       </div>
       <div class="lpw"><table class="lp" id="lp"></table></div>
+    </div>
+  </section>
+
+  <!-- PAGE: Capacity Analysis -->
+  <section class="page" id="p-capacity">
+    <div class="panel">
+      <div class="lph">
+        <div><h2>Capacity Analysis</h2><p>Where each line has free capacity: gaps between plans, and the date its last plan ends.</p></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="lph">
+        <div><h2 style="font-size:16px">Gap &amp; Plan Ending</h2><p>For every line: the date its plans end, and each gap slot between plans with its working days.</p></div>
+        <div class="lsum" id="capsum"></div>
+      </div>
+      <div class="lpt">
+        <div><label for="capSearch">Search</label><input type="text" id="capSearch" placeholder="Line" autocomplete="off"></div>
+        <label class="chk"><input type="checkbox" id="capGap"> Lines with a gap only</label>
+        <button class="nb" id="capRef">Refresh</button>
+      </div>
+      <div class="lgd">
+        <span class="lc"><i style="background:var(--lp-gap-bg);border:1px solid rgba(0,0,0,.15)"></i>Gap between plans</span>
+        <span class="lc">Gap days = working days in the gap (Fridays and holidays are not counted, as on Line Plan)</span>
+      </div>
+      <div class="lpw"><table class="lp" id="cap"></table></div>
     </div>
   </section>
 
@@ -241,8 +267,8 @@ $('theme').onclick = () => {
 
 /* ---------- pages ---------- */
 function route() {
-  const hh = (location.hash || '#dashboard').slice(1), h = ['buyers', 'lineplan'].includes(hh) ? hh : 'dashboard';
-  ['dashboard', 'lineplan', 'buyers'].forEach(p => {
+  const hh = (location.hash || '#dashboard').slice(1), h = ['buyers', 'lineplan', 'capacity'].includes(hh) ? hh : 'dashboard';
+  ['dashboard', 'lineplan', 'capacity', 'buyers'].forEach(p => {
     $('p-' + p).classList.toggle('on', p === h);
     $('n-' + p).classList.toggle('on', p === h);
   });
@@ -599,12 +625,12 @@ function withGaps(bl) {
   const out = []; let last = null;
   bl.forEach(x => {
     if (last && x.s > last.e) {
-      let a = null, z = null;
+      let a = null, z = null, wd = 0;
       for (let d = new Date(last.e.getFullYear(), last.e.getMonth(), last.e.getDate() + 1), n = 0; d < x.s && n < 400; d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1), n++) {
         if (isOff(last.buyer, d) && isOff(x.buyer, d)) continue;
-        if (!a) a = new Date(d); z = new Date(d);
+        if (!a) a = new Date(d); z = new Date(d); wd++;
       }
-      if (a) out.push({ gap: true, s: a, e: z, qty: 0 });
+      if (a) out.push({ gap: true, s: a, e: z, qty: 0, days: wd });
     }
     out.push(x);
     if (!last || x.e > last.e) last = x;
@@ -648,8 +674,42 @@ function drawLP() {
     h += '</tr>';
   });
   t.innerHTML = h + '</tbody>' + (names.length ? '' : `<caption class="lpe">${done < BUYERS.length ? 'Loading...' : 'Nothing to show.'}</caption>`);
+  drawCap(L);
 }
 $('lSearch').oninput = drawLP; $('lConf').onchange = drawLP; $('lRef').onclick = () => loadCal();
+
+/* ---------- Capacity Analysis: gap slots and plan ending, line by line ---------- */
+function drawCap(L) {
+  const t = $('cap'); if (!t) return;
+  L = L || lpBuild();
+  const q = $('capSearch').value.trim().toLowerCase(), only = $('capGap').checked;
+  const gapsOf = l => L[l].filter(x => x.gap), endOf = l => L[l].filter(x => !x.gap).reduce((m, x) => (!m || x.e > m ? x.e : m), null);
+  const all = Object.keys(L).sort(natCmp);
+  let names = all;
+  if (q) names = names.filter(l => l.toLowerCase().includes(q));
+  if (only) names = names.filter(l => gapsOf(l).length);
+  const withGap = all.filter(l => gapsOf(l).length).length, nGaps = all.reduce((n, l) => n + gapsOf(l).length, 0), gDays = all.reduce((n, l) => n + gapsOf(l).reduce((m, g) => m + g.days, 0), 0);
+  const st = (v, lab, c) => `<div class="stat" style="--c:${c}"><b>${v}</b><span>${lab}</span></div>`;
+  $('capsum').innerHTML = st(all.length, 'Lines', '#6366f1') + st(withGap, 'Lines with gap', '#f59e0b') + st(nGaps, 'Gaps', '#14b8a6') + st(gDays.toLocaleString('en-US'), 'Gap days', '#8b5cf6');
+  const done = BUYERS.filter(b => CAL.plan[b.name] || CAL.err[b.name]).length;
+  const N = Math.max(1, ...names.map(l => gapsOf(l).length));
+  let h = '<thead><tr><th class="ln">Line</th><th>Plan end</th>';
+  for (let i = 1; i <= N; i++) { const a = i % 2 ? '' : ' a'; h += `<th class="bs${a}">Gap ${i} start date</th><th class="${a.trim()}">Gap ${i} end date</th><th class="${a.trim()}">Gap ${i} days</th>`; }
+  h += '</tr></thead><tbody>';
+  names.forEach(l => {
+    const G = gapsOf(l), e = endOf(l);
+    h += `<tr><td class="ln">${esc(l)}</td><td class="tq">${e ? fmtD(e) : ''}</td>`;
+    for (let i = 0; i < N; i++) {
+      const g = G[i], a = (i + 1) % 2 ? '' : ' a';
+      h += g ? `<td class="bs gp">${fmtD(g.s)}</td><td class="gp">${fmtD(g.e)}</td><td class="gp"><b>${g.days}</b></td>`
+             : `<td class="bs${a}"></td><td class="${a.trim()}"></td><td class="${a.trim()}"></td>`;
+    }
+    h += '</tr>';
+  });
+  t.innerHTML = h + '</tbody>' + (names.length ? '' : `<caption class="lpe">${done < BUYERS.length ? 'Loading...' : 'Nothing to show.'}</caption>`);
+}
+$('capSearch').oninput = () => drawCap(); $('capGap').onchange = () => drawCap(); $('capRef').onclick = () => loadCal();
+
 
 /* ---------- notes ----------
    More data from every connected buyer is available the same way:  buyer.api + '?action=planall' | '?action=sheets' | '?action=sheet&name=...' | '?action=load&session=...' */
