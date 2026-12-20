@@ -295,7 +295,7 @@ const MCOL = ['#6d28d9','#0f766e','#b91c1c','#1d4ed8','#a16207','#9d174d','#0478
 const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const fromIso = t => new Date(+t.slice(0, 4), +t.slice(5, 7) - 1, +t.slice(8, 10));
 const parseDMY = t => { const m = /^(\d{2})-(\d{2})-(\d{4})$/.exec(t || ''); return m ? new Date(+m[3], +m[2] - 1, +m[1]) : null; };
-let CAL = { from: iso(new Date()), days: 90, sel: null, occ: {}, off: {}, plan: {}, sel: {}, st: {}, key: '', first: null, init: false };
+let CAL = { from: iso(new Date()), days: 90, sel: null, occ: {}, off: {}, plan: {}, lsel: {}, st: {}, key: '', first: null, init: false };
 const getJ = async (b, qs) => { const j = await (await fetch(b.api + '?' + qs)).json(); if (!j.ok) throw new Error(j.error || 'server error'); return j; };
 function parseHols(txt) {
   const out = new Set();
@@ -323,7 +323,7 @@ function calSync() {                                 // called whenever the buye
 }
 async function loadCal() {
   const st = $('cstat'); st.textContent = BUYERS.length ? 'Loading data from ' + BUYERS.length + ' buyer(s)...' : 'Connect a buyer in Manage Buyer to see its lines here.';
-  CAL.occ = {}; CAL.off = {}; CAL.plan = {}; CAL.sel = {}; CAL.st = {}; CAL.first = null; drawCal(); drawLP();
+  CAL.occ = {}; CAL.off = {}; CAL.plan = {}; CAL.lsel = {}; CAL.st = {}; CAL.first = null; drawCal(); drawLP();
   const errs = [];
   await Promise.all(BUYERS.map(async b => {
     try {
@@ -337,7 +337,7 @@ async function loadCal() {
           const A = {}; Object.keys(raw.asg || {}).forEach(id => { const v = raw.asg[id]; A[id] = { line: v.line, start: v.start, f: v.f || 0, m: !!v.m }; });
           (CAL.st[b.name] || (CAL.st[b.name] = {}))[se] = { asg: A, jobs: (raw.jobs || []).map(x => ({ id: x.id, style: x.style, qty: +x.qty || 0 })) };
           parseHols(S.hol).forEach(x => hol.add(x)); parseHols(S.wf).forEach(x => wf.add(x));
-          if (Array.isArray(S.sel)) (CAL.sel[b.name] || (CAL.sel[b.name] = {}))[se] = new Set(S.sel);
+          if (Array.isArray(S.sel)) (CAL.lsel[b.name] || (CAL.lsel[b.name] = {}))[se] = new Set(S.sel);
         } catch (e) { /* no saved settings: only Fridays are off */ }
       }));
       CAL.off[b.name] = { hol, wf };
@@ -433,7 +433,7 @@ const styleCol = st => { let h = 0; for (const ch of String(st)) h = (h * 31 + c
 const natCmp = (a, b) => a.localeCompare(b, undefined, { numeric: true });
 const isoDMY = t => String(t || '').length >= 10 ? t.slice(8, 10) + '-' + t.slice(5, 7) + '-' + t.slice(0, 4) : '';
 function lpBlocks(b, se, pa, L) {
-  const sel = (CAL.sel[b.name] || {})[se], rows = (pa.data[se] || []);
+  const sel = (CAL.lsel[b.name] || {})[se], rows = (pa.data[se] || []);
   const st = (CAL.st[b.name] || {})[se];
   const push = (l, o) => (L[l] || (L[l] = [])).push({ buyer: b.name, color: b.color, ys: false, ye: false, red: false, ...o });
   if (st && Object.keys(st.asg).length) {                        // exact: the buyer's saved plan (merge flags + jobs)
