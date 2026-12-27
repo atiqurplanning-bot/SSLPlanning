@@ -58,6 +58,8 @@ button{font-family:inherit}
 .brow b{display:block;font-size:16px;font-weight:700;color:var(--head)}
 .brow small{display:block;font-size:11.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .brow a{color:var(--pri)}
+.brow .bn{flex-shrink:0;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#fff;background:var(--c);box-shadow:0 3px 8px rgba(0,0,0,.18)}
+.brow .bsite{display:inline-block;vertical-align:middle;margin-left:6px;padding:1px 8px;border-radius:999px;font-size:10.5px;font-weight:700;letter-spacing:.3px;color:#047857;background:#d1fae5;border:1px solid #6ee7b7;cursor:help}
 .brow .acts{display:flex;gap:8px;align-items:center;flex-shrink:0}
 .btn.ghost.ed{color:var(--pri)}
 .brow input.rn{width:100%;max-width:320px;font-size:15px;font-weight:700;padding:6px 10px;margin:0}
@@ -343,6 +345,7 @@ table.lp{border-collapse:separate;border-spacing:0;font-size:12.5px;font-variant
       <p class="sub">The buyer's data will be known by the name you type here.</p>
       <label for="fName">1. Buyer name</label>
       <input type="text" id="fName" placeholder="e.g. Columbia" autocomplete="off">
+      <p style="margin:6px 0 0;font-size:12px;color:var(--mute)">If the linked site has its own buyer name setting, its name is used automatically and follows any rename there. Otherwise this name is kept.</p>
       <label for="fApi">2. Apps Script link (ends with /exec)</label>
       <input type="text" id="fApi" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off">
       <label for="fSite">3. GitHub link</label>
@@ -374,6 +377,8 @@ const okApi = u => /^https:\/\/script\.google\.com\//.test(u);
 const okSite = u => /^https?:\/\//.test(u);
 const clean = x => ({
   name: String(x.name || '').slice(0, 60),
+  given: x.given ? String(x.given).slice(0, 60) : undefined,     // the name you typed when connecting (kept as the fallback)
+  auto: !!x.auto,                                                // true when the name comes from the linked site
   color: /^#[0-9a-fA-F]{6}$/.test(x.color) ? x.color : '#666666',
   api: okApi(x.api) ? x.api : '', site: okSite(x.site) ? x.site : ''
 });
@@ -396,11 +401,35 @@ function route() {
 window.addEventListener('hashchange', route);
 
 /* ---------- buyer list (shared, stored by the Registry script) ---------- */
+/* ---------- buyer name from the linked site (if that site has a buyer-name setting) ---------- */
+const SN = {};                                                   // api link -> the name that buyer's own site reports
+function applyAuto(list) {
+  const gs = new Set(list.map(b => (b.given || b.name).toLowerCase())), ua = new Set();
+  return list.map(b => {
+    const g = b.given || b.name, s = SN[b.api]; let name = g, auto = false;
+    if (s) { const k = s.toLowerCase();
+      if (k === g.toLowerCase()) auto = true;
+      else if (!gs.has(k) && !ua.has(k)) { name = s; auto = true; ua.add(k); } }                // never two buyers with one name
+    return { ...b, name, given: g, auto };
+  });
+}
+async function siteName(b) {                                     // '' when the site has no name setting (older script) or does not answer
+  try { const j = await (await fetch(b.api + '?action=settings')).json(); return j && j.ok && j.data ? String(j.data.buyer || '').trim().slice(0, 60) : ''; }
+  catch (e) { return ''; }
+}
+async function refreshNames() {
+  const res = await Promise.all(BUYERS.map(async b => [b.api, await siteName(b)]));
+  let ch = false; res.forEach(([api, n]) => { if (n && SN[api] !== n) { SN[api] = n; ch = true; } });
+  if (!ch) return;
+  const old = BUYERS, nb = applyAuto(old);
+  old.forEach((b, i) => { if (b.name !== nb[i].name) moveName(b.name, nb[i].name); });   // loaded data follows the new name
+  BUYERS = nb; CAL.key = BUYERS.map(b => b.name + '|' + b.api).join(';'); render(); saveCache();
+}
 async function loadBuyers() {
   if (!REGISTRY_URL) { render(); return setMsg('Setup needed: paste the Registry URL into REGISTRY_URL in index.html.'); }
   try {
     const j = await (await fetch(REGISTRY_URL + '?action=list')).json();
-    if (j.ok && j.data) { const a = JSON.parse(j.data); if (Array.isArray(a)) BUYERS = a.map(clean).filter(b => b.name && b.api); }
+    if (j.ok && j.data) { const a = JSON.parse(j.data); if (Array.isArray(a)) BUYERS = applyAuto(a.map(clean).filter(b => b.name && b.api)); }
   } catch (e) { setMsg('Could not load buyers: ' + e.message); }
   render();
 }
@@ -410,15 +439,15 @@ function render() {
   $('cnt').textContent = BUYERS.length ? BUYERS.length + ' connected' : '';
   $('list').innerHTML = BUYERS.length ? BUYERS.map((b, i) => {
     const editing = i === EDIT;
-    return `<div class="brow" style="--c:${esc(b.color)}"><div class="i">${editing
+    return `<div class="brow" style="--c:${esc(b.color)}"><span class="bn">${i + 1}</span><div class="i">${editing
       ? `<input type="text" class="rn" id="rn" maxlength="60" value="${esc(b.name)}" autocomplete="off">`
-      : `<b>${esc(b.name)}</b>`}
+      : `<b>${esc(b.name)}${b.auto ? ' <span class="bsite" title="This name comes from the linked site. Rename it there. If that site stops answering, the name you typed is used: ' + esc(b.given) + '">from site</span>' : ''}</b>`}
       <small>${b.site ? `<a href="${esc(b.site)}" target="_blank" rel="noopener">${esc(b.site)}</a>` : 'no GitHub link'}</small>
       <small>${esc(b.api)}</small></div>
       <div class="acts">${editing
         ? `<button class="btn" style="margin:0;padding:6px 12px;font-size:12px" data-a="save" data-i="${i}">Save</button>
            <button class="btn ghost" style="color:var(--mute)" data-a="cancel" data-i="${i}">Cancel</button>`
-        : `<button class="btn ghost ed" data-a="edit" data-i="${i}">Edit name</button>
+        : `${b.auto ? '' : `<button class="btn ghost ed" data-a="edit" data-i="${i}">Edit name</button>`}
            <button class="btn ghost" data-a="del" data-i="${i}">Disconnect</button>`}</div></div>`;
   }).join('')
     : '<div class="empty">No buyer connected yet.</div>';
@@ -431,10 +460,10 @@ let KEY = ''; try { KEY = sessionStorage.getItem('pk') || ''; } catch (e) {}
 async function saveList(list) {
   if (!KEY) { KEY = prompt('Enter the edit password') || ''; if (!KEY) throw new Error('Password needed'); }
   const j = await (await fetch(REGISTRY_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify({ action: 'save', key: KEY, buyers: list }) })).json();
+    body: JSON.stringify({ action: 'save', key: KEY, buyers: list.map(b => ({ ...b, name: b.given || b.name })) }) })).json();
   if (!j.ok) { if (/password/i.test(j.error || '')) { KEY = ''; try { sessionStorage.removeItem('pk'); } catch (e) {} } throw new Error(j.error || 'Save failed'); }
   try { sessionStorage.setItem('pk', KEY); } catch (e) {}
-  BUYERS = list.map(clean); render();
+  BUYERS = applyAuto(list.map(clean)); render();
 }
 
 /* ---------- Connect button ---------- */
@@ -444,13 +473,14 @@ $('connect').onclick = async () => {
   if (!b.name) return setMsg('Enter the buyer name.');
   if (!okApi(b.api)) return setMsg('The Apps Script link must start with https://script.google.com/');
   if (!okSite(b.site)) return setMsg('The GitHub link must start with https://');
-  if (BUYERS.some(x => x.name.toLowerCase() === b.name.toLowerCase())) return setMsg('A buyer with this name is already connected.');
+  if (BUYERS.some(x => x.name.toLowerCase() === b.name.toLowerCase() || (x.given || '').toLowerCase() === b.name.toLowerCase())) return setMsg('A buyer with this name is already connected.');
   $('connect').disabled = true; setMsg('Testing the connection...', true);
   try {
     // check that the Apps Script really answers, and see which sessions this buyer has
     const t = await (await fetch(b.api + '?action=sessions')).json();
     if (!t.ok || !Array.isArray(t.sessions)) throw new Error('The Apps Script answered, but it is not the latest version (no sessions list)');
     b.found = t.sessions.join(', ');
+    const sn = await siteName(b); if (sn) SN[b.api] = sn;        // this site can name itself
   } catch (e) {
     $('connect').disabled = false;
     return setMsg('Could not connect: ' + e.message + '. Check the link, that it is deployed as a Web app for Anyone, and that the latest Code.gs version is deployed.');
@@ -459,7 +489,8 @@ $('connect').onclick = async () => {
     setMsg('Saving...', true);
     await saveList([...BUYERS, b]);
     ['fName', 'fApi', 'fSite'].forEach(i => $(i).value = '');
-    setMsg(b.name + ' connected. Sessions found: ' + (b.found || 'none') + '.', true);
+    const nb = BUYERS.find(x => x.api === b.api) || b;
+    setMsg(nb.name + ' connected' + (nb.auto ? ' (its name now follows the linked site)' : '') + '. Sessions found: ' + (b.found || 'none') + '.', true);
   } catch (e) { setMsg(e.message); }
   $('connect').disabled = false;
 };
@@ -472,7 +503,7 @@ async function renameBuyer(i) {
   if (!nn) return setMsg('Enter the buyer name.');
   if (nn === old) { EDIT = -1; setMsg(''); return render(); }
   if (BUYERS.some((x, k) => k !== i && x.name.toLowerCase() === nn.toLowerCase())) return setMsg('A buyer with this name is already connected.');
-  const list = BUYERS.map((b, k) => k === i ? { ...b, name: nn } : b), oldKey = CAL.key;
+  const list = BUYERS.map((b, k) => k === i ? { ...b, name: nn, given: nn } : b), oldKey = CAL.key;
   moveName(old, nn);                                              // keep the loaded data so the dashboard does not reload
   CAL.key = list.map(b => b.name + '|' + b.api).join(';');
   try {
@@ -560,13 +591,13 @@ function saveCache() {
     const off = {}, ls = {};
     Object.keys(CAL.off).forEach(n => off[n] = { hol: [...CAL.off[n].hol], wf: [...CAL.off[n].wf] });
     Object.keys(CAL.lsel).forEach(n => { ls[n] = {}; Object.keys(CAL.lsel[n]).forEach(se => ls[n][se] = [...CAL.lsel[n][se]]); });
-    localStorage.setItem(CKEY, JSON.stringify({ buyers: BUYERS, plan: CAL.plan, off, lsel: ls, st: CAL.st }));
+    localStorage.setItem(CKEY, JSON.stringify({ buyers: BUYERS, sn: SN, plan: CAL.plan, off, lsel: ls, st: CAL.st }));
   } catch (e) { /* storage full or blocked: the page just loads without the shortcut */ }
 }
 function loadCache() {
   try {
     const c = JSON.parse(localStorage.getItem(CKEY) || 'null'); if (!c || !Array.isArray(c.buyers)) return false;
-    BUYERS = c.buyers.map(clean).filter(b => b.name && b.api); CAL.plan = c.plan || {}; CAL.st = c.st || {};
+    Object.assign(SN, c.sn || {}); BUYERS = c.buyers.map(clean).filter(b => b.name && b.api); CAL.plan = c.plan || {}; CAL.st = c.st || {};
     Object.keys(c.off || {}).forEach(n => CAL.off[n] = { hol: new Set(c.off[n].hol), wf: new Set(c.off[n].wf) });
     Object.keys(c.lsel || {}).forEach(n => { CAL.lsel[n] = {}; Object.keys(c.lsel[n]).forEach(se => CAL.lsel[n][se] = new Set(c.lsel[n][se])); });
     BUYERS.forEach(b => { if (CAL.plan[b.name] && CAL.off[b.name]) CAL.occ[b.name] = calcOcc(b, CAL.plan[b.name]); });
@@ -576,6 +607,7 @@ function loadCache() {
 async function loadCal() {
   const st = $('cstat'), had = BUYERS.some(b => CAL.plan[b.name]);
   st.textContent = BUYERS.length ? (had ? 'Updating ' : 'Loading data from ') + BUYERS.length + ' buyer(s)...' : 'Connect a buyer in Manage Buyer to see its lines here.';
+  await refreshNames();                                 // buyer names that the linked sites report
   CAL.err = {}; CAL.busy = true; drawCal(); drawLP();
   const errs = [];
   await Promise.all(BUYERS.map(async b => {
